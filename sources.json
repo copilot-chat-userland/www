@@ -27,6 +27,9 @@
     "icon": "/icons/kit.svg",
     "pages": [
       { "path": "README.md", "slug": "overview", "sidebarTitle": "Overview" },
+      { "path": "docs/context-window.md", "slug": "context-window", "sidebarTitle": "Context Window" },
+      { "path": "docs/copilot-sdk-sessions.md", "slug": "copilot-sdk-sessions", "sidebarTitle": "Copilot SDK sessions" },
+      { "path": "docs/extension-development.md", "slug": "extension-development", "sidebarTitle": "Extension development" },
       { "path": "CONTRIBUTING.md", "slug": "contributing", "sidebarTitle": "Contributing" }
     ]
   }
