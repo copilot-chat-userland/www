@@ -193,3 +193,54 @@ export function frontmatter(fields) {
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
   return `---\n${lines.join("\n")}\n---\n`;
 }
+
+/**
+ * Remove whole sections by heading text. A section runs from its heading to
+ * the next heading of the same or a higher level.
+ * @param {string} markdown
+ * @param {string[]} titles
+ * @returns {string}
+ */
+export function dropSections(markdown, titles) {
+  if (titles.length === 0) return markdown;
+  const wanted = new Set(titles.map((title) => title.toLowerCase()));
+  /** @type {string | undefined} */
+  let fence;
+  let dropping = 0;
+  return markdown
+    .split("\n")
+    .filter((line) => {
+      const fenceMatch = FENCE.exec(line);
+      if (fence) {
+        if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length) fence = undefined;
+        return dropping === 0;
+      }
+      if (fenceMatch) {
+        fence = fenceMatch[1];
+        return dropping === 0;
+      }
+      const heading = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+      if (heading) {
+        const level = heading[1].length;
+        if (dropping && level <= dropping) dropping = 0;
+        if (!dropping && wanted.has(heading[2].toLowerCase())) dropping = level;
+      }
+      return dropping === 0;
+    })
+    .join("\n");
+}
+
+/**
+ * Split off a closing paragraph (a README's license and affiliation note) so
+ * it survives when the section above it is dropped.
+ * @param {string} markdown
+ * @returns {{ body: string, footer: string }}
+ */
+export function splitFooter(markdown) {
+  const trimmed = markdown.replace(/\s+$/, "");
+  const index = trimmed.lastIndexOf("\n\n");
+  if (index === -1) return { body: markdown, footer: "" };
+  const last = trimmed.slice(index + 2);
+  if (/^(#|[-*+] |\d+\. |\||```|~~~|<|>)/.test(last) || last.includes("\n\n")) return { body: markdown, footer: "" };
+  return { body: trimmed.slice(0, index), footer: last };
+}

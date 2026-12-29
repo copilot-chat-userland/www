@@ -8,7 +8,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { firstParagraph, frontmatter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
+import { dropSections, firstParagraph, frontmatter, splitFooter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pagesDir = path.join(root, "pages");
@@ -67,7 +67,10 @@ async function syncProject(project) {
     project.pages.map(async (/** @type {any} */ page) => {
       const raw = (await readSource(project, page.path)).replace(/\r\n/g, "\n");
       const isReadme = page.path === "README.md";
-      const { title: heading, body } = takeTitle(isReadme ? stripHtmlBanner(raw) : raw);
+      const drop = page.dropSections ?? [];
+      const { body: main, footer } = drop.length > 0 ? splitFooter(raw) : { body: raw, footer: "" };
+      const kept = [dropSections(main, drop).replace(/\s+$/, ""), footer].filter(Boolean).join("\n\n");
+      const { title: heading, body } = takeTitle(isReadme ? stripHtmlBanner(kept) : kept);
       const title = isReadme
         ? project.kind === "kit"
           ? "Copilot Chat Kit"

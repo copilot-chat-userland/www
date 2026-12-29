@@ -3,28 +3,28 @@
   "ref": "main",
   "publisher": "grikomsn",
   "pages": [
-    { "path": "README.md", "slug": "overview", "sidebarTitle": "Overview" },
+    { "path": "README.md", "slug": "overview", "sidebarTitle": "Overview", "dropSections": [ "Documentation", "Related projects" ] },
     { "path": "docs/setup.md", "slug": "setup", "sidebarTitle": "Setup" },
     { "path": "docs/models.md", "slug": "models", "sidebarTitle": "Models" },
     { "path": "docs/security.md", "slug": "security", "sidebarTitle": "Security" },
     { "path": "docs/development.md", "slug": "development", "sidebarTitle": "Development" }
   ],
   "providers": [
-    { "slug": "ampersand-bridge", "repo": "ampersand-bridge", "localDir": "ampersand-bridge-copilot-chat", "name": "Ampersand Bridge", "icon": "lucide:ampersand" },
-    { "slug": "codex-bridge", "repo": "codex-bridge", "localDir": "openai-oauth-copilot-chat", "name": "Codex Bridge", "icon": "lucide:square-terminal" },
-    { "slug": "grok", "repo": "grok", "localDir": "grok-copilot-chat", "name": "Grok", "icon": "lucide:orbit" },
-    { "slug": "inco", "repo": "inco", "localDir": "inco-copilot-chat", "name": "Inco", "icon": "lucide:layers" },
-    { "slug": "ollama-cloud", "repo": "ollama-cloud", "localDir": "ollama-cloud-copilot-chat", "name": "Ollama Cloud", "icon": "lucide:cloud" },
-    { "slug": "opencode", "repo": "opencode", "localDir": "opencode-copilot-chat", "name": "OpenCode", "icon": "lucide:code" },
-    { "slug": "orvix", "repo": "orvix", "localDir": "orvix-copilot-chat", "name": "Orvix", "icon": "lucide:chart-no-axes-column" },
-    { "slug": "vultr", "repo": "vultr", "localDir": "vultr-copilot-chat", "name": "Vultr Inference", "icon": "lucide:server" }
+    { "slug": "ampersand-bridge", "repo": "ampersand-bridge", "localDir": "ampersand-bridge-copilot-chat", "name": "Ampersand Bridge", "icon": "/icons/ampersand-bridge.svg" },
+    { "slug": "codex-bridge", "repo": "codex-bridge", "localDir": "openai-oauth-copilot-chat", "name": "Codex Bridge", "icon": "/icons/codex-bridge.svg" },
+    { "slug": "grok", "repo": "grok", "localDir": "grok-copilot-chat", "name": "Grok", "icon": "/icons/grok.svg" },
+    { "slug": "inco", "repo": "inco", "localDir": "inco-copilot-chat", "name": "Inco", "icon": "/icons/inco.svg" },
+    { "slug": "ollama-cloud", "repo": "ollama-cloud", "localDir": "ollama-cloud-copilot-chat", "name": "Ollama Cloud", "icon": "/icons/ollama-cloud.svg" },
+    { "slug": "opencode", "repo": "opencode", "localDir": "opencode-copilot-chat", "name": "OpenCode", "icon": "/icons/opencode.svg" },
+    { "slug": "orvix", "repo": "orvix", "localDir": "orvix-copilot-chat", "name": "Orvix", "icon": "/icons/orvix.svg" },
+    { "slug": "vultr", "repo": "vultr", "localDir": "vultr-copilot-chat", "name": "Vultr Inference", "icon": "/icons/vultr.svg" }
   ],
   "kit": {
     "slug": "kit",
     "repo": "kit",
     "localDir": "copilot-chat-kit",
     "name": "Kit",
-    "icon": "lucide:blocks",
+    "icon": "/icons/kit.svg",
     "pages": [
       { "path": "README.md", "slug": "overview", "sidebarTitle": "Overview" },
       { "path": "CONTRIBUTING.md", "slug": "contributing", "sidebarTitle": "Contributing" }

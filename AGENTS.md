@@ -14,6 +14,7 @@
 - `docs.template.json`: site name, theme, navbar, footer, and the tab skeleton `sync.mjs` fills in.
 - `pages/index.mdx`: the landing page, the only page authored here.
 - `vite.config.ts`, `wrangler.jsonc`: Holocron and Cloudflare Workers configuration.
+- `public/icons/`: one `currentColor` SVG per project. Holocron inlines only the SVG's children, so stroke and fill attributes must sit on an inner `<g>`, not on the root `<svg>`.
 - `design/`: design-system exploration.
 
 ## Commands

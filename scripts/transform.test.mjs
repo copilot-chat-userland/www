@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { firstParagraph, frontmatter, mapProse, resolveTarget, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
+import { dropSections, firstParagraph, frontmatter, mapProse, resolveTarget, splitFooter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
 
 const published = new Map([
   ["README.md", "/grok/overview"],
@@ -117,4 +117,20 @@ test("frontmatter quotes values and omits empty ones", () => {
 
 test("links written inside a code span are not rewritten", () => {
   assert.equal(toMdx("Write `[text](security.md)` literally.", context), "Write `[text](security.md)` literally.");
+});
+
+test("dropSections removes a section up to the next heading of the same level", () => {
+  const input = ["Intro", "## Keep", "a", "## Documentation", "- link", "### Nested", "b", "## Related projects", "c", "", "Closing line is part of the last section."].join("\n");
+  assert.equal(dropSections(input, ["Documentation"]), ["Intro", "## Keep", "a", "## Related projects", "c", "", "Closing line is part of the last section."].join("\n"));
+  assert.equal(dropSections(input, []), input);
+});
+
+test("dropSections ignores headings inside code fences", () => {
+  const input = ["## Documentation", "```md", "## Keep", "```", "tail", "## Keep", "x"].join("\n");
+  assert.equal(dropSections(input, ["documentation"]), "## Keep\nx");
+});
+
+test("splitFooter separates a closing paragraph but not a closing list", () => {
+  assert.deepEqual(splitFooter("## A\n\n- x\n\nUnofficial project. [MIT](LICENSE).\n"), { body: "## A\n\n- x", footer: "Unofficial project. [MIT](LICENSE)." });
+  assert.deepEqual(splitFooter("## A\n\n- x\n- y\n"), { body: "## A\n\n- x\n- y\n", footer: "" });
 });

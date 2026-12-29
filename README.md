@@ -16,6 +16,7 @@ kit/README.md, CONTRIBUTING.md ────────┘
 - [`sources.json`](sources.json) lists the repositories, the files to publish from each, and the ref to read (`main`).
 - [`scripts/sync.mjs`](scripts/sync.mjs) fetches those files, converts them to MDX, and writes `docs.json` from [`docs.template.json`](docs.template.json). Its output (`pages/<project>/`, `docs.json`) is ignored by git.
 - [`scripts/transform.mjs`](scripts/transform.mjs) holds the conversion rules: links between published pages become site links, links to other files point at the source repository, relative images load from the source repository, and characters MDX would read as JSX are escaped.
+- A page entry can list `dropSections`: README sections the site's own navigation already covers (`Documentation`, `Related projects`) are left out of the overview page.
 - [`pages/index.mdx`](pages/index.mdx) is the only page written here.
 
 To fix a docs page, edit it in its own repository. To add a project or a page, edit `sources.json`.
@@ -41,6 +42,6 @@ The site also serves `/llms.txt`, `/llms-full.txt`, `/docs.zip`, and a `.md` rou
 
 ## Design
 
-[`design/`](design) holds the design-system exploration for the site theme and project icons.
+The site keeps Holocron's default look and generated wordmark. [`public/icons/`](public/icons) holds one monoline `currentColor` glyph per project, used in the sidebar and on cards. [`design/`](design) holds the earlier design-system exploration.
 
 Unofficial project; not affiliated with the providers, GitHub, or Microsoft. Licensed under [MIT](LICENSE).
