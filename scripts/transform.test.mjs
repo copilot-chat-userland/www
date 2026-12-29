@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { firstParagraph, frontmatter, mapProse, resolveTarget, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
+
+const published = new Map([
+  ["README.md", "/grok/overview"],
+  ["docs/setup.md", "/grok/setup"],
+  ["docs/security.md", "/grok/security"],
+]);
+const context = {
+  org: "copilot-chat-userland",
+  repo: "grok",
+  ref: "main",
+  sourcePath: "docs/setup.md",
+  published,
+  publishedByRepo: new Map([
+    ["grok", published],
+    ["kit", new Map([["README.md", "/kit/overview"]])],
+  ]),
+};
+
+test("relative links to published pages become site links and keep fragments", () => {
+  assert.equal(resolveTarget("security.md", false, context), "/grok/security");
+  assert.equal(resolveTarget("./security.md#keys", false, context), "/grok/security#keys");
+  assert.equal(resolveTarget("../README.md", false, context), "/grok/overview");
+});
+
+test("relative links to unpublished files point at the source repository", () => {
+  assert.equal(
+    resolveTarget("../src/extension.ts", false, context),
+    "https://github.com/copilot-chat-userland/grok/blob/main/src/extension.ts",
+  );
+  assert.equal(
+    resolveTarget("../SECURITY.md", false, context),
+    "https://github.com/copilot-chat-userland/grok/blob/main/SECURITY.md",
+  );
+});
+
+test("README links resolve from the repository root", () => {
+  const readme = { ...context, sourcePath: "README.md" };
+  assert.equal(resolveTarget("docs/security.md", false, readme), "/grok/security");
+  assert.equal(resolveTarget("LICENSE", false, readme), "https://github.com/copilot-chat-userland/grok/blob/main/LICENSE");
+});
+
+test("absolute GitHub blob links to published pages become site links, across repositories", () => {
+  assert.equal(
+    resolveTarget("https://github.com/copilot-chat-userland/grok/blob/main/docs/setup.md", false, context),
+    "/grok/setup",
+  );
+  assert.equal(
+    resolveTarget("https://github.com/copilot-chat-userland/kit/blob/main/README.md#modules", false, context),
+    "/kit/overview#modules",
+  );
+});
+
+test("external, anchor, and escaping targets are left alone", () => {
+  for (const target of ["https://example.com/a.md", "#usage", "mailto:a@example.com", "../../elsewhere.md"]) {
+    assert.equal(resolveTarget(target, false, context), target);
+  }
+});
+
+test("relative images load from the raw source", () => {
+  assert.equal(
+    resolveTarget("../assets/cover.jpg", true, context),
+    "https://raw.githubusercontent.com/copilot-chat-userland/grok/main/assets/cover.jpg",
+  );
+});
+
+test("toMdx rewrites links, converts autolinks, and escapes JSX and expressions", () => {
+  const input = "See [security](security.md) at <https://example.com>, use <version> and {braces}.";
+  assert.equal(
+    toMdx(input, context),
+    "See [security](/grok/security) at [https://example.com](https://example.com), use \\<version> and \\{braces\\}.",
+  );
+});
+
+test("toMdx keeps link text that contains inline code and titles", () => {
+  assert.equal(
+    toMdx('[`auth.ts`](../src/auth.ts "Auth")', context),
+    '[`auth.ts`](https://github.com/copilot-chat-userland/grok/blob/main/src/auth.ts "Auth")',
+  );
+});
+
+test("code spans and fenced blocks are untouched", () => {
+  const input = ["Inline `<a> {b}` stays.", "```mermaid", "A[one<br/>two] --> B{x}", "```", "After <b>."].join("\n");
+  const output = toMdx(input, context);
+  assert.match(output, /Inline `<a> \{b\}` stays\./);
+  assert.match(output, /A\[one<br\/>two\] --> B\{x\}/);
+  assert.match(output, /After \\<b>\./);
+});
+
+test("a longer fence is not closed by a shorter one", () => {
+  const input = ["````md", "```", "<raw>", "```", "````", "<out>"].join("\n");
+  assert.equal(mapProse(input, () => "X"), ["````md", "```", "<raw>", "```", "````", "X"].join("\n"));
+});
+
+test("stripHtmlBanner drops the centered README header only", () => {
+  const readme = ['<p align="center">', '  <img src="x.jpg">', "</p>", "", '<h1 align="center">Title</h1>', "", "First prose.", "", "<p>kept</p>"].join("\n");
+  assert.equal(stripHtmlBanner(readme), "First prose.\n\n<p>kept</p>");
+  assert.equal(stripHtmlBanner("# Kit\n\nBody"), "# Kit\n\nBody");
+});
+
+test("takeTitle splits a leading heading and ignores later ones", () => {
+  assert.deepEqual(takeTitle("# Setup and usage\n\nBody"), { title: "Setup and usage", body: "Body" });
+  assert.deepEqual(takeTitle("Intro\n\n# Later"), { title: undefined, body: "Intro\n\n# Later" });
+});
+
+test("firstParagraph skips structure and strips inline markup", () => {
+  assert.equal(firstParagraph("## Requirements\n\n- a\n\nUse the **key** from [keys](https://x.y)."), "Use the key from keys.");
+  assert.equal(firstParagraph("| a |\n| - |"), "");
+  assert.ok(firstParagraph(`${"word ".repeat(80)}`).length <= 200);
+});
+
+test("frontmatter quotes values and omits empty ones", () => {
+  assert.equal(frontmatter({ title: 'A: "b"', icon: undefined, description: "" }), '---\ntitle: "A: \\"b\\""\n---\n');
+});
+
+test("links written inside a code span are not rewritten", () => {
+  assert.equal(toMdx("Write `[text](security.md)` literally.", context), "Write `[text](security.md)` literally.");
+});

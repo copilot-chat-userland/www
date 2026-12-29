@@ -1,0 +1,150 @@
+// Pull the documentation that lives in each source repository into pages/ and
+// write docs.json from docs.template.json. The source repositories stay the
+// single source of truth; nothing generated here is committed.
+//
+//   node scripts/sync.mjs              read from GitHub at the ref in sources.json
+//   node scripts/sync.mjs --local ..   read sibling checkouts instead (uncommitted edits included)
+
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { firstParagraph, frontmatter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const pagesDir = path.join(root, "pages");
+
+/** @param {string} file */
+async function readJson(file) {
+  return JSON.parse(await readFile(path.join(root, file), "utf8"));
+}
+
+const sources = await readJson("sources.json");
+const localIndex = process.argv.indexOf("--local");
+const localRoot = localIndex === -1 ? undefined : path.resolve(process.argv[localIndex + 1] ?? "..");
+const token = process.env.GITHUB_TOKEN;
+
+/**
+ * Read one file from a source repository.
+ * @param {{ repo: string, localDir?: string }} source
+ * @param {string} file
+ * @returns {Promise<string>}
+ */
+async function readSource(source, file) {
+  if (localRoot) return readFile(path.join(localRoot, source.localDir ?? source.repo, file), "utf8");
+  const url = `https://raw.githubusercontent.com/${sources.org}/${source.repo}/${sources.ref}/${file}`;
+  const response = await fetch(url, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  if (!response.ok) throw new Error(`${source.repo}/${file}: HTTP ${response.status}`);
+  return response.text();
+}
+
+/** @param {string} slug @param {{ slug: string }} page */
+const siteUrl = (slug, page) => `/${slug}/${page.slug}`;
+
+const projects = [
+  ...sources.providers.map((/** @type {any} */ provider) => ({ ...provider, pages: provider.pages ?? sources.pages, kind: "provider" })),
+  { ...sources.kit, kind: "kit" },
+];
+
+/** @type {Map<string, Map<string, string>>} */
+const publishedByRepo = new Map(
+  projects.map((project) => [
+    project.repo,
+    new Map(project.pages.map((/** @type {any} */ page) => [page.path, siteUrl(project.slug, page)])),
+  ]),
+);
+
+/**
+ * @param {any} project
+ * @returns {Promise<{ slug: string, pages: string[] }>}
+ */
+async function syncProject(project) {
+  const manifest = JSON.parse(await readSource(project, "package.json"));
+  const repoUrl = `https://github.com/${sources.org}/${project.repo}`;
+  const outDir = path.join(pagesDir, project.slug);
+  await mkdir(outDir, { recursive: true });
+
+  await Promise.all(
+    project.pages.map(async (/** @type {any} */ page) => {
+      const raw = (await readSource(project, page.path)).replace(/\r\n/g, "\n");
+      const isReadme = page.path === "README.md";
+      const { title: heading, body } = takeTitle(isReadme ? stripHtmlBanner(raw) : raw);
+      const title = isReadme
+        ? project.kind === "kit"
+          ? "Copilot Chat Kit"
+          : (manifest.displayName ?? project.name)
+        : `${heading ?? page.sidebarTitle} · ${project.name}`;
+      const description = isReadme && manifest.description ? manifest.description : firstParagraph(body);
+
+      const context = {
+        org: sources.org,
+        repo: project.repo,
+        ref: sources.ref,
+        sourcePath: page.path,
+        published: /** @type {Map<string, string>} */ (publishedByRepo.get(project.repo)),
+        publishedByRepo,
+      };
+
+      const intro = [`# ${isReadme ? title : (heading ?? page.sidebarTitle)}`];
+      if (isReadme && project.kind === "provider") {
+        const item = `${manifest.publisher ?? sources.publisher}.${manifest.name}`;
+        intro.push(
+          [
+          `<Columns cols={2}>`,
+          `  <Card title="Install from the Marketplace" icon="lucide:download" href="https://marketplace.visualstudio.com/items?itemName=${item}">`,
+          `    \`${item}\` · v${manifest.version}`,
+          `  </Card>`,
+          `  <Card title="Source on GitHub" icon="lucide:git-branch" href="${repoUrl}">`,
+          `    \`${sources.org}/${project.repo}\``,
+          `  </Card>`,
+          `</Columns>`,
+          ].join("\n"),
+        );
+      }
+
+      const output = [
+        frontmatter({
+          title,
+          sidebarTitle: page.sidebarTitle,
+          description,
+          icon: isReadme ? project.icon : undefined,
+        }),
+        intro.join("\n\n"),
+        toMdx(body, context).trim(),
+        "---",
+        `<small>Synced from [\`${sources.org}/${project.repo}/${page.path}\`](${repoUrl}/blob/${sources.ref}/${page.path}). Edit it there.</small>`,
+        "",
+      ].join("\n\n");
+      await writeFile(path.join(outDir, `${page.slug}.mdx`), output);
+    }),
+  );
+
+  return { slug: project.slug, pages: project.pages.map((/** @type {any} */ page) => `${project.slug}/${page.slug}`) };
+}
+
+// Remove earlier output so pages dropped from sources.json do not linger.
+await Promise.all(projects.map((project) => rm(path.join(pagesDir, project.slug), { recursive: true, force: true })));
+const synced = await Promise.all(projects.map(syncProject));
+const bySlug = new Map(synced.map((entry) => [entry.slug, entry.pages]));
+
+const template = await readJson("docs.template.json");
+const tabs = template.navigation.tabs;
+for (const tab of tabs) {
+  if (tab.tab === "Providers") {
+    tab.groups = sources.providers.map((/** @type {any} */ provider) => ({
+      group: provider.name,
+      icon: provider.icon,
+      pages: bySlug.get(provider.slug),
+    }));
+  }
+  if (tab.tab === "Kit") {
+    tab.groups = [{ group: "Kit", icon: sources.kit.icon, pages: bySlug.get(sources.kit.slug) }];
+  }
+}
+template.redirects = [
+  ...(template.redirects ?? []),
+  ...projects.map((project) => ({ source: `/${project.slug}`, destination: siteUrl(project.slug, project.pages[0]) })),
+];
+await writeFile(path.join(root, "docs.json"), `${JSON.stringify(template, null, 2)}\n`);
+
+const count = synced.reduce((total, entry) => total + entry.pages.length, 0);
+console.log(`synced ${count} pages from ${projects.length} repositories (${localRoot ? `local: ${localRoot}` : `${sources.org}@${sources.ref}`})`);

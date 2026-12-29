@@ -1,0 +1,62 @@
+---
+$schema: https://holocron.so/frontmatter.json
+title: Copilot Chat Userland
+sidebarTitle: Introduction
+description: Community-built model providers for GitHub Copilot Chat in VS Code, and the kit they share.
+icon: "lucide:house"
+---
+
+# Copilot Chat Userland
+
+Open-source VS Code extensions that add more model providers to the GitHub Copilot Chat model picker. Each one is a native `LanguageModelChatProvider`: it talks to the provider directly, with no local proxy, and keeps your credentials in VS Code.
+
+<Note>
+  These are independent community projects. They are not affiliated with, endorsed by, or supported by the providers, GitHub, or Microsoft. Your provider's limits and charges still apply.
+</Note>
+
+## Providers
+
+<Columns cols={2}>
+  <Card title="Ampersand Bridge" icon="lucide:ampersand" href="/ampersand-bridge/overview">
+    ai& models with your API key.
+  </Card>
+  <Card title="Codex Bridge" icon="lucide:square-terminal" href="/codex-bridge/overview">
+    OpenAI Codex models through ChatGPT OAuth.
+  </Card>
+  <Card title="Grok" icon="lucide:orbit" href="/grok/overview">
+    xAI Grok models through xAI OAuth.
+  </Card>
+  <Card title="Inco" icon="lucide:layers" href="/inco/overview">
+    Inco AI models with your API key.
+  </Card>
+  <Card title="Ollama Cloud" icon="lucide:cloud" href="/ollama-cloud/overview">
+    Hosted Ollama Cloud models, no local Ollama needed.
+  </Card>
+  <Card title="OpenCode" icon="lucide:code" href="/opencode/overview">
+    OpenCode Zen, Go, and Console models.
+  </Card>
+  <Card title="Orvix" icon="lucide:chart-no-axes-column" href="/orvix/overview">
+    Orvix managed and BYOK models.
+  </Card>
+  <Card title="Vultr Inference" icon="lucide:server" href="/vultr/overview">
+    Vultr Serverless Inference models with your API key.
+  </Card>
+</Columns>
+
+## What you need
+
+- Visual Studio Code 1.125 or newer
+- GitHub Copilot Chat installed and signed in
+- An account or API key with the provider you want to use
+
+Every provider page has its own setup guide, model notes, security model, and development guide.
+
+## Kit
+
+<Card title="Copilot Chat Kit" icon="lucide:blocks" href="/kit/overview">
+  The provider-neutral building blocks every extension shares: SSE parsing, retry, deadlines, history conversion, token counting, and inline suggestions.
+</Card>
+
+## For agents
+
+This site serves [`/llms.txt`](/llms.txt), [`/llms-full.txt`](/llms-full.txt), and [`/docs.zip`](/docs.zip). Append `.md` to any page URL for its Markdown.

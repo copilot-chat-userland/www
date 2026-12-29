@@ -1,0 +1,25 @@
+{
+  "$schema": "https://holocron.so/docs.json",
+  "name": "Copilot Chat Userland",
+  "description": "Community-built model providers for GitHub Copilot Chat in VS Code, and the kit they share.",
+  "colors": { "primary": "#3b82f6" },
+  "appearance": { "default": "system" },
+  "icons": { "library": "lucide" },
+  "assistant": { "enabled": false },
+  "navbar": {
+    "links": [{ "type": "github", "href": "https://github.com/copilot-chat-userland" }]
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Overview",
+        "groups": [{ "group": "Start here", "pages": ["index"] }]
+      },
+      { "tab": "Providers", "groups": [] },
+      { "tab": "Kit", "groups": [] }
+    ]
+  },
+  "footer": {
+    "socials": { "github": "https://github.com/copilot-chat-userland" }
+  }
+}

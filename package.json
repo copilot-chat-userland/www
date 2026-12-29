@@ -1,0 +1,35 @@
+{
+  "name": "www",
+  "private": true,
+  "type": "module",
+  "description": "Documentation site for the copilot-chat-userland extensions and kit.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "sync:local": "node scripts/sync.mjs --local ..",
+    "dev": "npm run sync && vite",
+    "dev:local": "npm run sync:local && vite",
+    "build": "npm run sync && vite build",
+    "build:local": "npm run sync:local && vite build",
+    "test": "node --test scripts/",
+    "check": "npm test && npm run build",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@holocron.so/vite": "^0.39.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "wrangler": "^4.177.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261217.1": true
+  }
+}

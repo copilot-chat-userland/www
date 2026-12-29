@@ -1,0 +1,46 @@
+# www
+
+Documentation site for the [copilot-chat-userland](https://github.com/copilot-chat-userland) extensions and the kit they share. Built with [Holocron](https://holocron.so) and deployed to Cloudflare Workers.
+
+## How content gets here
+
+The docs are not written in this repository. Each project keeps its own `README.md` and `docs/*.md`, so they stay correct on GitHub and next to the code they describe. This site pulls them in at build time.
+
+```
+ampersand-bridge/README.md, docs/*.md ─┐
+codex-bridge/README.md, docs/*.md ─────┤
+…                                      ├─ scripts/sync.mjs ─> pages/<project>/*.mdx + docs.json ─> vite build ─> Worker
+kit/README.md, CONTRIBUTING.md ────────┘
+```
+
+- [`sources.json`](sources.json) lists the repositories, the files to publish from each, and the ref to read (`main`).
+- [`scripts/sync.mjs`](scripts/sync.mjs) fetches those files, converts them to MDX, and writes `docs.json` from [`docs.template.json`](docs.template.json). Its output (`pages/<project>/`, `docs.json`) is ignored by git.
+- [`scripts/transform.mjs`](scripts/transform.mjs) holds the conversion rules: links between published pages become site links, links to other files point at the source repository, relative images load from the source repository, and characters MDX would read as JSX are escaped.
+- [`pages/index.mdx`](pages/index.mdx) is the only page written here.
+
+To fix a docs page, edit it in its own repository. To add a project or a page, edit `sources.json`.
+
+## Commands
+
+```bash
+npm ci
+npm run dev          # sync from GitHub, then start the dev server
+npm run dev:local    # sync from sibling checkouts in ../ instead, uncommitted edits included
+npm test             # transform rules
+npm run check        # tests and a production build; broken links fail the build
+npm run deploy       # build and deploy with wrangler
+```
+
+`dev:local` expects the checkouts named by `localDir` in `sources.json` next to this one.
+
+## Deployment
+
+[`deploy.yml`](.github/workflows/deploy.yml) builds on every push and pull request, and deploys from `main`. It also runs daily and on a `docs-changed` repository dispatch, so the site picks up changes made in the source repositories. The deploy step is skipped until the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets exist.
+
+The site also serves `/llms.txt`, `/llms-full.txt`, `/docs.zip`, and a `.md` route for every page.
+
+## Design
+
+[`design/`](design) holds the design-system exploration for the site theme and project icons.
+
+Unofficial project; not affiliated with the providers, GitHub, or Microsoft. Licensed under [MIT](LICENSE).
