@@ -116,7 +116,8 @@ ${base}
 .wordmark{height:62px}
 .project{display:flex;align-items:center;gap:14px;font-size:27px;font-weight:540;color:rgba(255,255,255,.66)}
 .project svg{width:34px;height:34px;color:oklch(0.985 0 0)}
-.main{position:absolute;left:72px;right:72px;top:112px;bottom:0;display:flex;align-items:center;gap:56px}
+/* The bottom inset keeps the title block where it sat when a footer row was there. */
+.main{position:absolute;left:72px;right:72px;top:112px;bottom:92px;display:flex;align-items:center;gap:56px}
 .glyph{flex:none;width:188px;height:188px}
 .glyph svg{width:100%;height:100%}
 .text{min-width:0}
