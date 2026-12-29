@@ -46,11 +46,11 @@ The site also serves `/llms.txt`, `/llms-full.txt`, `/docs.zip`, and a `.md` rou
 
 ## Open Graph images
 
-Every page gets its own 1200×630 image in the site's look: the wordmark, the project glyph, the page title, the project description, and the page address.
+Every page gets its own 1200×630 image in the site's dark theme: the wordmark, the project glyph, the page title, and the project description. The landing page's image shows only the org glyph and the wordmark side by side.
 
 - `npm run build` runs the sync with `--og`, which renders one image per synced page into `public/og/<project>/` with a locally installed Chrome or Chromium (`CHROME_PATH` overrides the lookup). These are ignored by git. Without Chrome the build still works and pages keep Holocron's generated images.
 - `npm run dev` skips this step.
-- The landing page's image, `public/og/index.png`, is committed. Run `npm run og` to redraw it after changing the site name, description, or the template in [`scripts/og.mjs`](scripts/og.mjs).
+- The landing page's image, `public/og/index.png`, is committed. Run `npm run og` to redraw it after changing the org glyph, the wordmark, or the template in [`scripts/og.mjs`](scripts/og.mjs).
 
 ## Design
 

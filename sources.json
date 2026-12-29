@@ -2,7 +2,6 @@
   "org": "copilot-chat-userland",
   "ref": "main",
   "publisher": "grikomsn",
-  "site": "copilot-chat-userland.nibras.co",
   "pages": [
     { "path": "README.md", "slug": "overview", "sidebarTitle": "Overview", "dropSections": ["Documentation", "Related projects"], "replaceSteps": { "section": "Quick start", "heading": "Good to know" } },
     { "path": "docs/setup.md", "slug": "setup", "sidebarTitle": "Setup" },

@@ -1,6 +1,6 @@
-// Open Graph images in the site's own look: white page, Inter, the handwritten
-// wordmark, and the project glyph. Rendered with a locally installed Chrome,
-// one 1200x630 PNG per page.
+// Open Graph images in the site's dark theme: Inter, the handwritten wordmark,
+// and the project glyph. Rendered with a locally installed Chrome, one
+// 1200x630 PNG per page.
 //
 //   node scripts/og.mjs   render public/og/index.png for the landing page
 //
@@ -20,11 +20,11 @@ export const OG_HEIGHT = 630;
 /**
  * @typedef {object} OgEntry
  * @property {string} file Output path relative to the output directory, for example `grok/setup.png`.
- * @property {string} title Page title, the largest text on the image.
+ * @property {"page" | "home"} [layout] `home` shows only the glyph and the wordmark side by side. Defaults to `page`.
+ * @property {string} [title] Page title, the largest text on the image.
  * @property {string} [label] Project name shown beside the glyph. Omitted when the title already is the project.
  * @property {string} [description] One or two lines under the title.
  * @property {string} icon Path of a `currentColor` SVG under `public/`, for example `/icons/grok.svg`.
- * @property {string} url Page address without the scheme, shown in the footer.
  */
 
 /**
@@ -78,31 +78,56 @@ export function ogHtml(entry, assets) {
   const fontFace = assets.font
     ? `@font-face{font-family:"Inter";font-weight:100 900;font-style:normal;src:url(${assets.font}) format("woff2");}`
     : "";
+  // Colors are the site's dark tokens. The wordmark is a black-on-white JPEG,
+  // so it is inverted and screened onto the page the way the site does it.
+  // The blend needs a painted element behind it, hence the .bg layer, and the
+  // extra contrast pushes the JPEG's off-white background to pure black so no
+  // box shows around the lettering.
+  const base = `${fontFace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:${OG_WIDTH}px;height:${OG_HEIGHT}px;overflow:hidden;background:oklch(0.16 0.006 285.885)}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:oklch(0.985 0 0);position:relative;-webkit-font-smoothing:antialiased}
+.bg{position:absolute;inset:0;background:oklch(0.16 0.006 285.885)}
+.wordmark{width:auto;filter:invert(1) contrast(1.3);mix-blend-mode:screen}
+svg{display:block}`;
+
+  if (entry.layout === "home") {
+    return `<!doctype html>
+<html><head><meta charset="utf-8"><style>
+${base}
+.pair{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:56px}
+.glyph{width:200px;height:200px}
+.glyph svg{width:100%;height:100%}
+.wordmark{height:176px}
+</style></head><body>
+<div class="bg"></div>
+<div class="pair"><div class="glyph">${assets.icon}</div><img class="wordmark" src="${assets.wordmark}" alt=""></div>
+</body></html>
+`;
+  }
+
+  const title = entry.title ?? "";
   return `<!doctype html>
 <html><head><meta charset="utf-8"><style>
-${fontFace}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:${OG_WIDTH}px;height:${OG_HEIGHT}px;overflow:hidden;background:#fff}
-body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:#18181b;position:relative;-webkit-font-smoothing:antialiased}
-.rule{position:absolute;background:rgba(0,0,0,.08)}
+${base}
+.rule{position:absolute;background:rgba(255,255,255,.12)}
 .v{top:0;bottom:0;width:1px}.h{left:0;right:0;height:1px}
 .head{position:absolute;left:72px;right:72px;top:0;height:112px;display:flex;align-items:center;justify-content:space-between}
-.wordmark{height:62px;width:auto;mix-blend-mode:multiply}
-.project{display:flex;align-items:center;gap:14px;font-size:27px;font-weight:540;color:rgba(0,0,0,.62)}
-.project svg{width:34px;height:34px;color:#18181b}
-.main{position:absolute;left:72px;right:72px;top:112px;bottom:92px;display:flex;align-items:center;gap:56px}
-.glyph{flex:none;width:188px;height:188px;color:#18181b}
-.glyph svg{width:100%;height:100%;display:block}
+.wordmark{height:62px}
+.project{display:flex;align-items:center;gap:14px;font-size:27px;font-weight:540;color:rgba(255,255,255,.66)}
+.project svg{width:34px;height:34px;color:oklch(0.985 0 0)}
+.main{position:absolute;left:72px;right:72px;top:112px;bottom:0;display:flex;align-items:center;gap:56px}
+.glyph{flex:none;width:188px;height:188px}
+.glyph svg{width:100%;height:100%}
 .text{min-width:0}
-h1{font-size:${titleSize(entry.title)}px;line-height:1.08;font-weight:620;letter-spacing:-0.025em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-p{margin-top:22px;font-size:30px;line-height:1.38;font-weight:440;color:rgba(0,0,0,.52);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.foot{position:absolute;left:72px;right:72px;bottom:0;height:92px;display:flex;align-items:center;font-size:24px;font-weight:460;color:rgba(0,0,0,.45);letter-spacing:-0.005em}
+h1{font-size:${titleSize(title)}px;line-height:1.08;font-weight:620;letter-spacing:-0.025em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+p{margin-top:22px;font-size:30px;line-height:1.38;font-weight:440;color:rgba(255,255,255,.55);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 </style></head><body>
+<div class="bg"></div>
 <div class="rule v" style="left:40px"></div><div class="rule v" style="right:40px"></div>
-<div class="rule h" style="top:112px"></div><div class="rule h" style="bottom:92px"></div>
+<div class="rule h" style="top:112px"></div>
 <div class="head"><img class="wordmark" src="${assets.wordmark}" alt="">${entry.label ? `<div class="project">${assets.icon}<span>${escapeHtml(entry.label)}</span></div>` : ""}</div>
-<div class="main"><div class="glyph">${assets.icon}</div><div class="text"><h1>${escapeHtml(entry.title)}</h1>${entry.description ? `<p>${escapeHtml(entry.description)}</p>` : ""}</div></div>
-<div class="foot">${escapeHtml(entry.url)}</div>
+<div class="main"><div class="glyph">${assets.icon}</div><div class="text"><h1>${escapeHtml(title)}</h1>${entry.description ? `<p>${escapeHtml(entry.description)}</p>` : ""}</div></div>
 </body></html>
 `;
 }
@@ -175,11 +200,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.error("No Chrome or Chromium found. Set CHROME_PATH.");
     process.exit(1);
   }
-  const config = JSON.parse(await readFile(path.join(root, "docs.template.json"), "utf8"));
-  const site = JSON.parse(await readFile(path.join(root, "sources.json"), "utf8")).site;
-  await renderOgImages(
-    [{ file: "index.png", title: config.name, description: config.description, icon: "/icons/userland.svg", url: site }],
-    { chrome, outDir: path.join(root, "public/og") },
-  );
+  await renderOgImages([{ file: "index.png", layout: "home", icon: "/icons/userland.svg" }], { chrome, outDir: path.join(root, "public/og") });
   console.log("rendered public/og/index.png");
 }

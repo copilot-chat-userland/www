@@ -144,7 +144,6 @@ async function syncProject(project) {
           label: isReadme ? undefined : project.name,
           description: manifest.description,
           icon: project.icon,
-          url: `${sources.site}${siteUrl(project.slug, page)}`,
         });
       }
 
