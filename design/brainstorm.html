@@ -56,7 +56,14 @@ p.note{color:#5A5A54;font-size:13px;margin:8px 0 0;max-width:86ch}
 .tile{border-radius:8px;border:1px solid rgba(128,128,128,.35);padding:12px 8px;display:flex;align-items:flex-end;justify-content:center;gap:12px;min-width:0}
 .tile svg{flex:none}
 .tile .big{width:min(128px,100%);height:auto;flex:0 1 128px;min-width:0}
-.cover{border:1px solid #D6D6CF;border-radius:10px;overflow:hidden;max-width:900px}
+.covers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px}
+figure.cv{margin:0;min-width:0}figure.cv figcaption{font-size:12.5px;color:#5A5A54;margin-top:6px}figure.cv figcaption b{font-family:ui-monospace,Menlo,monospace;color:#1B1B19}
+.cover{border:1px solid #D6D6CF;border-radius:10px;overflow:hidden}
+.prow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;max-width:460px}
+.prow>div{min-width:0;font:11px/1.35 ui-monospace,Menlo,monospace;opacity:.95}
+.prow svg.fit{width:100%;max-width:128px;height:auto;margin-bottom:6px}
+.r2{background:#fff;border:1px solid #CFCFC8;border-left:5px solid #1B1B19;border-radius:8px;padding:12px 16px;margin:14px 0 0;max-width:86ch}
+.r2 b{display:block;margin-bottom:4px}.r2 ul{margin:0;padding-left:18px}
 .cover svg{width:100%;height:auto}
 
 /* docs mock */
@@ -126,8 +133,13 @@ table.cmp td:first-child{font-weight:700;white-space:nowrap}
 <div class="wrap">
   <header class="top">
     <h1>copilot-chat-userland: three design directions</h1>
-    <p>One org mark, nine project icons, and a docs theme, shown three ways. Every icon is an original glyph drawn for this page: no provider logos, no Copilot mascot, no GitHub, Microsoft or VS Code marks. Each direction keeps one container shape, one grid and one color rule so the nine read as a family.</p>
-    <p>Token values live next to this file in <code>tokens.json</code>. Icon tiles use each direction's own light and dark page backgrounds.</p>
+    <p>One org mark, nine project icons, and a docs theme, shown three ways. Each direction keeps one container shape, one grid and one color rule so the nine read as a family. Token values live next to this file in <code>tokens.json</code>. Icon tiles use each direction's own light and dark page backgrounds.</p>
+    <div class="r2"><b>Round 2: what changed</b><ul>
+      <li><b style="display:inline">Provider icons</b> now echo each provider's own mark (the ampersand, the knot, the slashed ring, the slabs, the llama, the terminal block, the bars, the folded V), redrawn from scratch in each direction's system. Nothing is traced or embedded, and A and C use no provider colors. <code>kit</code> is a studded brick.</li>
+      <li><b style="display:inline">Covers</b> are a plain field with two marks and no text, shown for three projects with a Copilot-side glyph on the right, option (a), and once with the org mark, option (b).</li>
+      <li><b style="display:inline">Marketplace icon</b> is shown as a single glyph and as a paired square with both marks.</li>
+      <li>Palettes, type, org marks and docs mocks are unchanged. In B, five project accents moved (grok, inco, ollama-cloud, opencode, orvix).</li>
+    </ul></div>
     <nav class="jump"><a href="#A">A · Signal</a><a href="#B">B · Blueprint</a><a href="#C">C · Bitmap</a><a href="#compare">Comparison</a><a href="#rec">Recommendation</a></nav>
   </header>
   <main id="dirs"></main>
@@ -138,26 +150,26 @@ table.cmp td:first-child{font-weight:700;white-space:nowrap}
       <thead><tr><th>Direction</th><th>Strengths</th><th>Risks</th><th>Production effort</th></tr></thead>
       <tbody>
         <tr><td>A · Signal</td>
-          <td data-l="Strengths">One color owns the whole org, so the family is recognizable in a Marketplace result list at a glance. Solid shapes hold up best at 16 to 24px. The tile reads on light and dark without a border.</td>
-          <td data-l="Risks">All nine tiles are the same color, so projects are told apart by silhouette only. Orange is a loud choice next to other extensions. The orange tile sits just at 3:1 against the light page, so it relies on the ink glyph for definition.</td>
-          <td data-l="Production effort">Low. Ten flat SVGs with three colors, exported to PNG at 128. Covers are one template with the glyph swapped.</td></tr>
+          <td data-l="Strengths">One color owns the whole org. The provider echoes read as the provider at 128px and still hold a distinct silhouette at 24px, because every glyph is a heavy solid. Uses no provider colors, so it stays furthest from imitation while still being recognizable.</td>
+          <td data-l="Risks">All tiles are the same color, so projects are told apart by silhouette only. The knot is the weakest echo here: it reads as a hexagonal iris, not as interlaced loops. The orange tile sits just at 3:1 against the light page.</td>
+          <td data-l="Production effort">Low. Ten flat SVGs with three colors plus one Copilot-side glyph. Covers are two tiles on a field and can be generated by a script.</td></tr>
         <tr><td>B · Blueprint</td>
-          <td data-l="Strengths">Per-project color makes each extension easy to find in a sidebar. The accent can carry through to each project's docs section and cover. Familiar, calm docs look.</td>
-          <td data-l="Risks">Outline icons are the most common style in developer tooling, so this is the least distinctive. Strokes thin out to under 2px at 24px and need a heavier small-size cut. Nine hues plus light and dark variants are more to keep consistent, and a dark chip is closest to today's black icons.</td>
+          <td data-l="Strengths">Closest to the provider marks: several of them are line marks to begin with, and the accent can lean toward the provider's hue. Per-project color makes each extension easy to find in a sidebar.</td>
+          <td data-l="Risks">Closest also means the most exposed if a provider objects to a look-alike of its mark. Dense outlines (knot, llama, paired icons) fill in below 32px and need a heavier small-size cut. A dark chip is nearest to today's black icons, so the change will feel smallest.</td>
           <td data-l="Production effort">Medium. Ten SVGs, a second optical size for 16 to 32px, and an 18-value accent table to maintain as projects are added.</td></tr>
         <tr><td>C · Bitmap</td>
-          <td data-l="Strengths">Most distinctive and the most literal take on "userland, close to the metal". Pixel-exact at 16, 32, 48, 64 and 128px, so favicons and sidebar glyphs are the same drawing. New icons are a 12 by 12 grid anyone can contribute in a text file.</td>
-          <td data-l="Risks">The retro tone may read as a novelty rather than a tooling brand. At sizes that are not a multiple of 16 (the 24px sample here) cells blur or land unevenly. A 12 by 12 grid limits what a glyph can say, and some stay abstract.</td>
-          <td data-l="Production effort">Lowest. Icons are bitmaps rendered by a small script. The docs theme needs more custom CSS (square corners, hard borders) than the other two.</td></tr>
+          <td data-l="Strengths">Most distinctive. The llama, the terminal block, the bars and the slabs translate to pixels very well. Pixel-exact at 16, 32, 48, 64 and 128px for the single glyph, and a new icon is a 12 by 12 grid in a text file.</td>
+          <td data-l="Risks">Curved or interlaced marks do not survive 12 pixels: the knot becomes a six-petal flower and the ampersand and slashed ring are approximate. The paired icon needs a 32 grid. The retro tone may read as a novelty.</td>
+          <td data-l="Production effort">Lowest for icons and covers (bitmaps rendered by a script). The docs theme needs more custom CSS than the other two.</td></tr>
       </tbody>
     </table>
   </section>
 
   <section class="rec" id="rec">
-    <h2>Recommendation: A · Signal</h2>
-    <p><b>Signal is the one to build on.</b> It is the only direction where the container alone identifies the org, it survives both Marketplace themes without a border, and its solid glyphs are the most legible of the three at 16 to 24px. It is also the cheapest to extend: a new provider needs one ink shape and one dot.</p>
-    <p><b>Two things to carry over if you pick it.</b> From Bitmap, snap each glyph to whole pixels for a dedicated 16px favicon cut. From Blueprint, keep the per-project accent table in reserve for docs section headers if nine orange tiles turn out too uniform in practice.</p>
-    <p><b>If distinctiveness matters more than polish,</b> Bitmap is the stronger second choice; Blueprint is the safe one but looks most like everything else.</p>
+    <h2>Recommendation: A · Signal, with single-glyph icons and cover option (b)</h2>
+    <p><b>Signal still comes out ahead.</b> The round 2 glyphs fix its main weakness: nine heavy, different silhouettes on one tile are easy to tell apart, and a user who knows the provider will recognize seven of the eight. It does this in ink and orange only, which keeps the icons clearly this org's own rather than a recolored copy of someone else's logo.</p>
+    <p><b>Covers and Marketplace icon.</b> Use the single glyph for the Marketplace icon; the paired square halves each mark and is unreadable at sidebar sizes in every direction. On covers, option (b) with the org mark is the safer default: option (a) reads as Copilot immediately, but it is a deliberate likeness of a GitHub mascot on an unofficial project, which is the kind of thing a trademark owner may ask to have removed.</p>
+    <p><b>If closeness to the provider marks matters most,</b> pick Blueprint and accept the small-size work. Bitmap is the most memorable but gives up the knot and the ampersand.</p>
   </section>
 </div>
 
@@ -285,7 +297,8 @@ const TOKENS = {
    "icon": {
     "container": "chamfered square, 128 box, 17px corner cuts, 6px accent outline",
     "chip": "#0F1722",
-    "glyphStroke": 9
+    "glyphStroke": 9,
+    "neutralAccent": "#E6ECF4"
    },
    "projectAccents": {
     "kit": {
@@ -301,24 +314,24 @@ const TOKENS = {
      "onLight": "#15803D"
     },
     "grok": {
-     "onDark": "#FB7185",
-     "onLight": "#BE123C"
-    },
-    "inco": {
      "onDark": "#22D3EE",
      "onLight": "#0E7490"
     },
+    "inco": {
+     "onDark": "#FF9B7A",
+     "onLight": "#B4431E"
+    },
     "ollama-cloud": {
-     "onDark": "#A5B4FC",
-     "onLight": "#4338CA"
-    },
-    "opencode": {
-     "onDark": "#FB923C",
-     "onLight": "#C2410C"
-    },
-    "orvix": {
      "onDark": "#2DD4BF",
      "onLight": "#0F766E"
+    },
+    "opencode": {
+     "onDark": "#D6CFC4",
+     "onLight": "#5F574C"
+    },
+    "orvix": {
+     "onDark": "#A5B4FC",
+     "onLight": "#4338CA"
     },
     "vultr": {
      "onDark": "#60A5FA",
@@ -383,99 +396,162 @@ const TOKENS = {
    },
    "projectAccents": null
   }
+ },
+ "round": 2,
+ "covers": {
+  "size": "1280x720",
+  "layout": "plain field, two icons centered side by side, no text",
+  "iconSize": {
+   "A": 216,
+   "B": 216,
+   "C": 208
+  },
+  "gap": 136,
+  "field": {
+   "A": "dark.background",
+   "B": "dark.background",
+   "C": "icon.face"
+  },
+  "rightIcon": {
+   "a": "copilot-side glyph",
+   "b": "org mark"
+  }
  }
 };
 const D = TOKENS.directions;
 const PROJECTS = TOKENS.projects;
 
 const HINT = {
-  "kit": "building blocks",
-  "ampersand-bridge": "a two-span bridge",
-  "codex-bridge": "a codex (bound book) that spans like a bridge",
-  "grok": "G monogram",
-  "inco": "an i inside a c",
-  "ollama-cloud": "a cloud",
-  "opencode": "open brackets around a cursor",
-  "orvix": "a V cut into an O",
-  "vultr": "server slabs stepping down, serverless"
+  "kit": "no provider: a studded building brick",
+  "ampersand-bridge": "echoes the heavy angular ampersand",
+  "codex-bridge": "echoes the interlocked six-fold knot",
+  "grok": "echoes the slashed ring",
+  "inco": "echoes the three stepped slabs",
+  "ollama-cloud": "echoes the llama head",
+  "opencode": "echoes the nested terminal block",
+  "orvix": "echoes the three leaning bars",
+  "vultr": "echoes the folded V",
+  "copilot": "cover option (a): visor-and-goggles head, drawn from scratch"
 };
-const HINT_B = {"kit":"a hex nut","ampersand-bridge":"an arch bridge","codex-bridge":"an open codex","orvix":"V inside O"};
+
+/* six-fold knot: a hexagon whose inner sides run on to the outer edge */
+function knot(R, r) {
+  const P = (rad, k) => [64 + rad * Math.cos((-90 + 60 * k) * Math.PI / 180), 64 + rad * Math.sin((-90 + 60 * k) * Math.PI / 180)];
+  const f = n => n.toFixed(1), apo = R * Math.cos(Math.PI / 6);
+  let outer = "", spokes = "";
+  for (let k = 0; k < 6; k++) {
+    const o = P(R, k); outer += (k ? "L" : "M") + f(o[0]) + " " + f(o[1]);
+    const a = P(r, k), b = P(r, k + 1), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    let t = 1e9;
+    for (let j = 0; j < 6; j++) {
+      const ang = (-60 + 60 * j) * Math.PI / 180, n = [Math.cos(ang), Math.sin(ang)];
+      const dn = d[0] * n[0] + d[1] * n[1];
+      if (dn > 1e-6) t = Math.min(t, (apo - ((a[0] - 64) * n[0] + (a[1] - 64) * n[1])) / dn);
+    }
+    spokes += `M${f(a[0])} ${f(a[1])}L${f(a[0] + d[0] * t)} ${f(a[1] + d[1] * t)}`;
+  }
+  return { outer: outer + "Z", spokes };
+}
+const KA = knot(47, 19), KB = knot(46, 18);
+const AMP = "M104 104L50 46V34L60 24H74L84 34V44L36 76V90L48 104H66L100 68";
+const slab = y => `M44 ${y}H106V${y + 8}L94 ${y + 18}H22V${y + 10}Z`;
+const BARS = ["M22 106H44L46.6 78H24.6Z", "M50 106H72L80.6 20H58.6Z", "M78 106H100L106 46H84Z"];
 
 /* ---------- A: solid glyphs. {i}=ink {p}=signal {c}=tile ---------- */
 const GA = {
   org: '<path d="M40 40V70a24 24 0 0 0 48 0V40" fill="none" stroke="{i}" stroke-width="16" stroke-linecap="butt"/><circle cx="88" cy="34" r="11" fill="{p}"/><circle cx="40" cy="34" r="11" fill="{i}"/>',
-  "kit": '<rect x="46" y="26" width="36" height="34" rx="6" fill="{p}"/><rect x="25" y="68" width="36" height="34" rx="6" fill="{i}"/><rect x="67" y="68" width="36" height="34" rx="6" fill="{i}"/>',
-  "ampersand-bridge": '<path d="M22 48H106V96H93V80a12.5 12.5 0 0 0-25 0V96H60V80a12.5 12.5 0 0 0-25 0V96H22Z" fill="{i}"/><circle cx="64" cy="33" r="8" fill="{p}"/>',
-  "codex-bridge": '<path d="M22 40Q43 28 64 40Q85 28 106 40V96H86V84a22 22 0 0 0-44 0V96H22Z" fill="{i}"/><path d="M64 40V56" stroke="{c}" stroke-width="5"/><circle cx="64" cy="88" r="8" fill="{p}"/>',
-  "grok": '<path d="M98 39H37V89H91V64H66" fill="none" stroke="{i}" stroke-width="16"/><circle cx="66" cy="64" r="8.5" fill="{p}"/>',
-  "inco": '<path d="M87.3 40.7A33 33 0 1 0 87.3 87.3" fill="none" stroke="{i}" stroke-width="16"/><rect x="57" y="60" width="14" height="26" rx="3" fill="{i}"/><circle cx="64" cy="45" r="8" fill="{p}"/>',
-  "ollama-cloud": '<circle cx="45" cy="72" r="20" fill="{i}"/><circle cx="68" cy="57" r="25" fill="{i}"/><circle cx="88" cy="74" r="18" fill="{i}"/><rect x="45" y="70" width="43" height="22" fill="{i}"/><circle cx="68" cy="62" r="8" fill="{p}"/>',
-  "opencode": '<path d="M46 38L24 64L46 90M82 38L104 64L82 90" fill="none" stroke="{i}" stroke-width="14" stroke-linejoin="miter"/><rect x="57" y="34" width="14" height="60" rx="3" fill="{p}"/>',
-  "orvix": '<circle cx="64" cy="66" r="38" fill="{i}"/><path d="M43 20H85L64 80Z" fill="{c}"/><circle cx="64" cy="36" r="8" fill="{p}"/>',
-  "vultr": '<rect x="22" y="28" width="84" height="20" rx="5" fill="{i}"/><rect x="36" y="54" width="56" height="20" rx="5" fill="{i}"/><rect x="50" y="80" width="28" height="20" rx="5" fill="{i}"/><circle cx="93" cy="38" r="5.5" fill="{p}"/>'
+  "copilot": '<rect x="13" y="60" width="14" height="28" rx="6" fill="{i}"/><rect x="101" y="60" width="14" height="28" rx="6" fill="{i}"/><rect x="24" y="28" width="80" height="82" rx="30" fill="{i}"/><circle cx="47" cy="46" r="10" fill="none" stroke="{c}" stroke-width="5"/><circle cx="81" cy="46" r="10" fill="none" stroke="{c}" stroke-width="5"/><rect x="38" y="68" width="52" height="32" rx="12" fill="none" stroke="{c}" stroke-width="4"/><rect x="50" y="75" width="8" height="18" rx="4" fill="{p}"/><rect x="70" y="75" width="8" height="18" rx="4" fill="{p}"/>',
+  "kit": '<rect x="18" y="56" width="92" height="50" rx="8" fill="{i}"/><rect x="28" y="32" width="28" height="30" rx="6" fill="{i}"/><rect x="72" y="32" width="28" height="30" rx="6" fill="{p}"/><path d="M18 84H110" stroke="{c}" stroke-width="4"/>',
+  "ampersand-bridge": `<g transform="translate(-5 0)"><path d="${AMP}" fill="none" stroke="{i}" stroke-width="16" stroke-linejoin="miter"/><circle cx="101" cy="67" r="9.5" fill="{p}"/></g>`,
+  "codex-bridge": `<path d="${KA.outer}" fill="none" stroke="{i}" stroke-width="10" stroke-linejoin="round"/><path d="${KA.spokes}" fill="none" stroke="{i}" stroke-width="9" stroke-linecap="round"/><circle cx="64" cy="64" r="7" fill="{p}"/>`,
+  "grok": '<circle cx="64" cy="64" r="31" fill="none" stroke="{i}" stroke-width="15"/><path d="M17 113L57 57L111 15L71 71Z" fill="{p}" stroke="{c}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>',
+  "inco": `<path d="${slab(27)}" fill="{p}"/><path d="${slab(55)}" fill="{i}"/><path d="${slab(83)}" fill="{i}"/>`,
+  "ollama-cloud": '<path d="M33 58Q25 28 41 12Q57 26 53 52ZM95 58Q103 28 87 12Q71 26 75 52Z" fill="{i}"/><rect x="31" y="36" width="66" height="84" rx="30" fill="{i}"/><circle cx="48" cy="64" r="5" fill="{c}"/><circle cx="80" cy="64" r="5" fill="{c}"/><ellipse cx="64" cy="86" rx="15" ry="11.5" fill="{p}"/><circle cx="64" cy="83" r="3.5" fill="{i}"/>',
+  "opencode": '<rect x="38" y="25" width="52" height="78" fill="none" stroke="{i}" stroke-width="14"/><rect x="45" y="60" width="38" height="36" fill="{p}"/>',
+  "orvix": `<path d="${BARS[0]}" fill="{p}"/><path d="${BARS[1]}" fill="{i}"/><path d="${BARS[2]}" fill="{i}"/>`,
+  "vultr": '<g stroke-linejoin="round" stroke-width="6"><path d="M19 27H49L87 89L72 110Z" fill="{i}" stroke="{i}"/><path d="M71 27H109L93 53H87Z" fill="{i}" stroke="{i}"/><path d="M19 27H49L56 38.500H26Z" fill="{p}" stroke="{p}"/></g>'
 };
 
 /* ---------- B: outline glyphs, stroke = accent ---------- */
 const GB = {
   org: '<path d="M27 70C33 54 43 54 51 65S67 77 75 61"/><path d="M100 34L84 94"/>',
-  "kit": '<path d="M64 28L95.2 46V82L64 100L32.8 82V46Z"/><circle cx="64" cy="64" r="12"/>',
-  "ampersand-bridge": '<path d="M22 48H106"/><path d="M30 94a34 34 0 0 1 68 0"/><path d="M64 48V60M42 48V68M86 48V68"/>',
-  "codex-bridge": '<path d="M64 44C52 35 38 35 25 40V88C38 83 52 83 64 92C76 83 90 83 103 88V40C90 35 76 35 64 44Z"/><path d="M64 44V92"/>',
-  "grok": '<path d="M89 44A32 32 0 1 0 96 64H66"/>',
-  "inco": '<path d="M86.6 41.4A32 32 0 1 0 86.6 86.6"/><path d="M64 63V84"/><circle cx="64" cy="46" r="3" fill="{a}"/>',
-  "ollama-cloud": '<path d="M44 92a18 18 0 0 1-2-35.9a24 24 0 0 1 46-6a21 21 0 0 1 2 41.9Z"/>',
-  "opencode": '<path d="M46 42L26 64L46 86M82 42L102 64L82 86"/><path d="M64 36V92"/>',
-  "orvix": '<circle cx="64" cy="64" r="35"/><path d="M48 50L64 80L80 50"/>',
-  "vultr": '<rect x="24" y="28" width="80" height="18" rx="4"/><rect x="36" y="55" width="56" height="18" rx="4"/><rect x="48" y="82" width="32" height="18" rx="4"/>'
+  "copilot": '<rect x="25" y="42" width="78" height="66" rx="26"/><circle cx="47" cy="38" r="11" fill="#0F1722"/><circle cx="81" cy="38" r="11" fill="#0F1722"/><path d="M54 72V90M74 72V90M13 66V88M115 66V88"/>',
+  "kit": '<rect x="20" y="56" width="88" height="48" rx="6"/><path d="M32 56V34H56V56M72 56V34H96V56"/>',
+  "ampersand-bridge": `<path transform="translate(-5 0)" d="${AMP}"/>`,
+  "codex-bridge": `<path d="${KB.outer}"/><path d="${KB.spokes}"/>`,
+  "grok": '<circle cx="64" cy="64" r="30"/><path d="M20 110L108 18"/>',
+  "inco": '<path d="M22 44H56L70 32H106M22 70H56L70 58H106M22 96H56L70 84H106"/>',
+  "ollama-cloud": '<path d="M40 51L36 22Q51 26 54 42M74 42Q77 26 92 22L88 51"/><path d="M32 110V72a32 32 0 0 1 64 0V110"/><ellipse cx="64" cy="91" rx="13" ry="9"/><circle cx="50" cy="69" r="2.500" fill="{a}"/><circle cx="78" cy="69" r="2.500" fill="{a}"/>',
+  "opencode": '<rect x="34" y="20" width="60" height="88"/><rect x="52" y="64" width="24" height="24" fill="{a}"/>',
+  "orvix": `<path d="${BARS[0]}"/><path d="${BARS[1]}"/><path d="${BARS[2]}"/>`,
+  "vultr": '<path d="M19 27H49L87 89L72 110Z"/><path d="M26 39H56"/><path d="M71 27H109L93 53H87Z"/>'
 };
 
 /* ---------- C: 12x12 one-bit glyphs ---------- */
 const GC = {
   org: ["............","............","##...##.....","##...##.....","##...##.....","##...##.....","##...##.....","##...##.....","#######.####",".#####..####","............","............"],
-  "kit": ["............","....####....","....####....","....####....","....####....","............",".####..####.",".####..####.",".####..####.",".####..####.","............","............"],
-  "ampersand-bridge": ["............","............","............","############","############","##..####..##","#....##....#","#....##....#","#....##....#","............","............","............"],
-  "codex-bridge": ["............",".####..####.","############","##...##...##","############","##...##...##","############","####....####","###......###","###......###","............","............"],
-  "grok": ["............",".##########.","############","##..........","##..........","##....######","##....######","##........##","##........##","############",".##########.","............"],
-  "inco": ["..########..",".##########.","##..........","##....##....","##....##....","##..........","##....##....","##....##....","##....##....","##..........",".##########.","..########.."],
-  "ollama-cloud": ["............","............",".....####...","....######..","..#########.",".###########","############","############",".##########.","............","............","............"],
-  "opencode": ["............","............","...#.##.#...","..##.##.##..",".##..##..##.","##...##...##","##...##...##",".##..##..##.","..##.##.##..","...#.##.#...","............","............"],
-  "orvix": ["...######...",".##########.","############","##..####..##","##..####..##","###..##..###","###..##..###","####....####","#####..#####","############",".##########.","...######..."],
-  "vultr": ["............","............","############","############","............","..########..","..########..","............","....####....","....####....","............","............"]
+  "copilot": ["..###..###..",".#...##...#.",".#...##...#.","..###..###..",".##########.",".#........#.","##.##..##.##","##.##..##.##","##.##..##.##",".#........#.",".##########.","............"],
+  "kit": ["............","............",".###....###.",".###....###.","############","############","############","############","############","############","............","............"],
+  "ampersand-bridge": ["...#####....","..##...##...","..##...##...","..##..##....","...####.....","..####...##.",".##..##.##..","##....###...","##....###...","##...##.##..",".#####...##.","..###.....##"],
+  "codex-bridge": ["....####....","....####....",".###.##.###.","####....####","####....####",".##......##.",".##......##.","####....####","####....####",".###.##.###.","....####....","....####...."],
+  "grok": ["...........#","...######.#.","..######.#..",".###....#.#.",".##....#.##.",".##...#..##.",".##..#...##.",".##.#....##.",".#.#....###.","..#.######..",".#.######...","#..........."],
+  "inco": ["............","...#########","..#########.",".#########..","............","...#########","..#########.",".#########..","............","...#########","..#########.",".#########.."],
+  "ollama-cloud": [".##......##.",".##......##.",".###....###.","..########..","..########..","..#.####.#..","..########..","..###..###..","..##.##.##..","..###..###..","..########..","..########.."],
+  "opencode": [".##########.",".##########.",".##......##.",".##......##.",".##......##.",".##.####.##.",".##.####.##.",".##.####.##.",".##.####.##.",".##......##.",".##########.",".##########."],
+  "orvix": ["......###...","......###...","......###...","......###...",".....###.###",".....###.###",".....###.###",".....###.###","###.###.###.","###.###.###.","###.###.###.","###.###.###."],
+  "vultr": ["#####..#####","#####..####.","........###.",".#####...#..",".#####......","..#####.....","..#####.....","...#####....","...#####....","....####....","....###.....",".....#......"]
 };
 for (const [k, rows] of Object.entries(GC)) {
   if (rows.length !== 12 || rows.some(r => r.length !== 12)) throw new Error("bad bitmap " + k);
 }
 
-function bitmapRects(rows, fill) {
+function bitmapRects(rows, fill, cell = 8, ox = 16, oy = 16) {
   let out = "";
   rows.forEach((row, y) => {
     let x = 0;
     while (x < 12) {
-      if (row[x] === "#") { let s = x; while (x < 12 && row[x] === "#") x++; out += `<rect x="${(s + 2) * 8}" y="${(y + 2) * 8}" width="${(x - s) * 8}" height="8" fill="${fill}"/>`; }
+      if (row[x] === "#") { let s = x; while (x < 12 && row[x] === "#") x++; out += `<rect x="${ox + s * cell}" y="${oy + y * cell}" width="${(x - s) * cell}" height="${cell}" fill="${fill}"/>`; }
       else x++;
     }
   });
   return out;
 }
 
-/* inner markup of a 128-box icon */
-function iconInner(dir, key) {
+const NEUTRAL_B = "#E6ECF4";
+const accentB = key => D.B.projectAccents[key] ? D.B.projectAccents[key].onDark : NEUTRAL_B;
+
+/* glyph only, in the 128 box */
+function glyph(dir, key, sw, color) {
   const ic = D[dir].icon;
-  if (dir === "A") {
-    const g = GA[key].replaceAll("{i}", ic.glyph).replaceAll("{p}", ic.signal).replaceAll("{c}", ic.tile);
-    return `<rect width="128" height="128" rx="28" fill="${ic.tile}"/>${g}`;
-  }
-  if (dir === "B") {
-    const a = key === "org" ? "#E6ECF4" : D.B.projectAccents[key].onDark;
-    return `<path d="M20 3H108L125 20V108L108 125H20L3 108V20Z" fill="${ic.chip}" stroke="${a}" stroke-width="6" stroke-linejoin="round"/><g fill="none" stroke="${a}" stroke-width="${ic.glyphStroke}" stroke-linecap="round" stroke-linejoin="round">${GB[key].replaceAll("{a}", a)}</g>`;
-  }
-  const f = ic.frame;
-  return `<rect x="8" y="8" width="112" height="112" fill="${ic.face}"/><path fill="${f}" d="M8 0H120V8H8ZM8 120H120V128H8ZM0 8H8V120H0ZM120 8H128V120H120ZM8 8H16V16H8ZM112 8H120V16H112ZM8 112H16V120H8ZM112 112H120V120H112Z"/>${bitmapRects(GC[key], ic.pixel)}`;
+  if (dir === "A") return GA[key].replaceAll("{i}", ic.glyph).replaceAll("{p}", ic.signal).replaceAll("{c}", ic.tile);
+  if (dir === "B") { const a = color || accentB(key); return `<g fill="none" stroke="${a}" stroke-width="${sw || ic.glyphStroke}" stroke-linecap="round" stroke-linejoin="round">${GB[key].replaceAll("{a}", a)}</g>`; }
+  return bitmapRects(GC[key], ic.pixel);
+}
+function container(dir, key) {
+  const ic = D[dir].icon;
+  if (dir === "A") return `<rect width="128" height="128" rx="28" fill="${ic.tile}"/>`;
+  if (dir === "B") return `<path d="M20 3H108L125 20V108L108 125H20L3 108V20Z" fill="${ic.chip}" stroke="${accentB(key)}" stroke-width="6" stroke-linejoin="round"/>`;
+  return `<rect x="8" y="8" width="112" height="112" fill="${ic.face}"/><path fill="${ic.frame}" d="M8 0H120V8H8ZM8 120H120V128H8ZM0 8H8V120H0ZM120 8H128V120H120ZM8 8H16V16H8ZM112 8H120V16H112ZM8 112H16V120H8ZM112 112H120V120H112Z"/>`;
+}
+const iconInner = (dir, key) => container(dir, key) + glyph(dir, key);
+/* both marks in one square */
+function pairInner(dir, key, right) {
+  if (dir === "C") return container(dir, key) + bitmapRects(GC[key], D.C.icon.pixel, 4, 12, 40) + bitmapRects(GC[right], D.C.icon.pixel, 4, 68, 40);
+  const half = (k, x) => `<svg x="${x}" y="37" width="54" height="54" viewBox="13 13 102 102">${glyph(dir, k, 15)}</svg>`;
+  return container(dir, key) + half(key, 9) + half(right, 65);
+}
+function svgOpen(dir, size, cls, label) {
+  const crisp = dir === "C" && size % 16 === 0 ? ' shape-rendering="crispEdges"' : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" ${cls ? `class="${cls}" ` : ""}width="${size}" height="${size}" viewBox="0 0 128 128" role="img" aria-label="${label}, direction ${dir}"${crisp}>`;
 }
 function icon(dir, key, size, cls) {
-  const crisp = dir === "C" && size % 16 === 0 ? ' shape-rendering="crispEdges"' : "";
   const label = key === "org" ? "copilot-chat-userland org mark" : key + " icon";
-  return `<svg xmlns="http://www.w3.org/2000/svg" ${cls ? `class="${cls}" ` : ""}width="${size}" height="${size}" viewBox="0 0 128 128" role="img" aria-label="${label}, direction ${dir}"${crisp}>${iconInner(dir, key)}</svg>`;
+  return svgOpen(dir, size, cls, label) + iconInner(dir, key) + "</svg>";
+}
+function pairIcon(dir, key, right, size, cls) {
+  const crisp = dir === "C" && size % 32 === 0;
+  return svgOpen(dir, crisp ? 32 : 1, cls, `${key} paired with ${right}`).replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`) + pairInner(dir, key, right) + "</svg>";
 }
 function nested(dir, key, x, y, s) {
   return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 128 128"${dir === "C" ? ' shape-rendering="crispEdges"' : ""}>${iconInner(dir, key)}</svg>`;
@@ -530,69 +606,40 @@ function mock(dir, mode) {
 </div>`;
 }
 
-function cover(dir) {
-  const d = D[dir], dk = d.dark, lt = d.light, fh = ff(dir, "heading"), fb = ff(dir, "body"), fm = ff(dir, "mono");
-  let inner;
-  if (dir === "A") {
-    const ic = d.icon;
-    inner = `<rect width="1280" height="720" fill="${dk.background}"/><rect width="440" height="720" fill="${ic.tile}"/>
-      ${nested("A", "codex-bridge", 60, 200, 320)}
-      <text x="520" y="150" font-family="${fm}" font-size="22" fill="${dk["muted-foreground"]}" letter-spacing="2">COPILOT-CHAT-USERLAND / CODEX-BRIDGE</text>
-      <text x="516" y="330" font-family="${fh}" font-size="112" font-weight="700" fill="${dk.foreground}" letter-spacing="-3">Codex Bridge</text>
-      <text font-family="${fb}" font-size="34" fill="${dk["muted-foreground"]}"><tspan x="520" y="410">Codex models in the Copilot Chat</tspan><tspan x="520" y="456">model picker, through ChatGPT sign-in.</tspan></text>
-      <rect x="520" y="588" width="16" height="16" rx="8" fill="${ic.tile}"/>
-      <text x="550" y="604" font-family="${fm}" font-size="22" fill="${dk.foreground}">unofficial community extension</text>`;
-  } else if (dir === "B") {
-    const a = d.projectAccents["ollama-cloud"].onDark;
-    inner = `<defs><pattern id="gridB" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="${dk.border}" stroke-width="1"/></pattern></defs>
-      <rect width="1280" height="720" fill="${dk.background}"/><rect width="1280" height="720" fill="url(#gridB)" opacity=".7"/>
-      <rect x="80" y="80" width="1120" height="560" fill="none" stroke="${dk.border}" stroke-width="2" stroke-dasharray="6 8"/>
-      ${nested("B", "ollama-cloud", 840, 210, 300)}
-      <path d="M840 540H1140M840 530V550M1140 530V550" stroke="${dk["muted-foreground"]}" stroke-width="2" fill="none"/>
-      <text x="990" y="580" text-anchor="middle" font-family="${fm}" font-size="18" fill="${dk["muted-foreground"]}">128 × 128</text>
-      <text x="120" y="170" font-family="${fm}" font-size="22" fill="${a}">~/copilot-chat-userland/ollama-cloud</text>
-      <text x="116" y="330" font-family="${fh}" font-size="104" font-weight="800" fill="${dk.foreground}" letter-spacing="-3">Ollama Cloud</text>
-      <text font-family="${fb}" font-size="32" fill="${dk["muted-foreground"]}"><tspan x="120" y="405">Hosted models in the Copilot Chat</tspan><tspan x="120" y="449">model picker, with your own key.</tspan></text>
-      <rect x="120" y="560" width="64" height="6" fill="${a}"/>
-      <text x="120" y="610" font-family="${fm}" font-size="20" fill="${dk["muted-foreground"]}">unofficial community extension</text>`;
-  } else {
-    const ic = d.icon;
-    let dither = "";
-    for (let x = 0; x < 78; x++) for (let y = 0; y < 3; y++) if ((x + y) % 2 === 0) dither += `<rect x="${16 + x * 16}" y="${656 + y * 16}" width="16" height="16"/>`;
-    inner = `<rect width="1280" height="720" fill="${ic.face}"/>
-      <path d="M0 0H1280V720H0ZM16 16V704H1264V16Z" fill="${ic.frame}" fill-rule="evenodd"/>
-      <g fill="${ic.frame}" shape-rendering="crispEdges">${dither}</g>
-      <rect x="16" y="16" width="1248" height="64" fill="${ic.frame}"/>
-      <text x="48" y="58" font-family="${fm}" font-size="24" font-weight="700" fill="${ic.face}">copilot-chat-userland_</text>
-      <text x="1232" y="58" text-anchor="end" font-family="${fm}" font-size="24" fill="${ic.face}">unofficial community extension</text>
-      ${nested("C", "opencode", 96, 192, 320)}
-      <text x="492" y="330" font-family="${fm}" font-size="108" font-weight="700" fill="${ic.frame}" letter-spacing="-3">OPENCODE</text>
-      <text font-family="${fb}" font-size="32" fill="${lt["muted-foreground"]}"><tspan x="496" y="405">Zen, Go and Console models in the</tspan><tspan x="496" y="449">Copilot Chat model picker.</tspan></text>
-      <rect x="496" y="500" width="32" height="48" fill="${lt.primary}"/>`;
+function cover(dir, key, right) {
+  const d = D[dir], field = dir === "C" ? d.icon.face : d.dark.background;
+  const s = dir === "C" ? 208 : 216, gap = 136, y = (720 - s) / 2;
+  return `<figure class="cv"><div class="cover"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Cover, direction ${dir}: ${key} with ${right}"><rect width="1280" height="720" fill="${field}"/>${nested(dir, key, 640 - gap / 2 - s, y, s)}${nested(dir, right, 640 + gap / 2, y, s)}</svg></div><figcaption><b>${key}</b> · option (${right === "org" ? "b) org mark" : "a) Copilot-side glyph"}</figcaption></figure>`;
+}
+function pairs(dir, mode) {
+  const d = D[dir];
+  let h = `<div class="panel" style="background:${d[mode].background};color:${d[mode].foreground}"><div class="cap">${mode} tile</div>`;
+  for (const p of ["codex-bridge", "ollama-cloud", "vultr"]) {
+    h += `<div class="prow"><div>${icon(dir, p, 128, "fit")}<span>${p}<br>single</span></div><div>${pairIcon(dir, p, "copilot", 128, "fit")}<span>paired<br>(a) Copilot side</span></div><div>${pairIcon(dir, p, "org", 128, "fit")}<span>paired<br>(b) org mark</span></div></div>`;
   }
-  return `<div class="cover"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Cover layout sketch, direction ${dir}">${inner}</svg></div>`;
+  return h + "</div>";
 }
 
 const COPY = {
   A: {
     tag: "one loud color, solid shapes",
-    rationale: "A patch bay: every project is a different plug into the same socket, so the socket is what gets the brand. All ten marks share a single orange tile, a near-black ink glyph cut from simple solids on an 8px grid, and exactly one paper-white dot that marks where the signal enters. The site pairs warm paper and ink with that orange as the only chromatic color, set in Space Grotesk and IBM Plex, which gives it an instrument-panel feel rather than an AI-product one. Because color never varies, the org is recognizable at 16px before the glyph is even read.",
-    iconRule: "Container: 128 box, 28px radius, always tile orange. Glyph: ink solids, 14 to 16px strokes where a stroke is needed, kept inside a 22px margin. Exactly one signal-white element per icon.",
-    coverNote: "Left third is the tile color with the glyph at 320px; right side carries the repo path, the project name, one line of description and the unofficial notice. Only the glyph and three text lines change per project.",
+    rationale: "A patch bay: every project is a different plug into the same socket, so the socket is what gets the brand. All ten marks share a single orange tile, a near-black ink glyph cut from heavy solids, and exactly one paper-white element that marks where the signal enters. The site pairs warm paper and ink with that orange as the only chromatic color, set in Space Grotesk and IBM Plex, which gives it an instrument-panel feel rather than an AI-product one. Because color never varies, the org is recognizable at 16px before the glyph is even read.",
+    iconRule: "Container: 128 box, 28px radius, always tile orange. Glyph: ink solids that run to within 14 to 18px of the tile edge, 9 to 16px strokes where a stroke is needed. Exactly one signal-white element per icon, chosen as the part of the provider motif that catches the eye (the slash, the top slab, the fold). No provider colors.",
+    coverNote: "Plain ink field, two orange tiles at 216px with a 136px gap, centered. No text. Only the left tile changes per project.", pairNote: "Paired form: both glyphs share one tile at about half size. It still reads at 128px, but each glyph is roughly 50px wide, so at 24px it is noise; keep the single glyph for small sizes.",
     type: ["Bring your own model to Copilot Chat", "Space Grotesk 700 / 500", "IBM Plex Sans 400 to 600", "IBM Plex Mono 400 / 500"]
   },
   B: {
     tag: "outline glyphs, a color per project",
-    rationale: "A schematic drawing of the plumbing: each extension is a part on a blueprint, drawn in outline and labelled in its own color. The container is a chamfered chip, the glyph is a single 9px round-capped stroke, and the stroke color is the project's accent, which then follows that project through its docs section, cover and badges. The site is a cool slate with one blue primary, set in Schibsted Grotesk, Inter and JetBrains Mono. It is the calmest and most conventional of the three, and the easiest to tell projects apart in.",
-    iconRule: "Container: 128 box, 17px chamfered corners, slate chip with a 6px accent outline. Glyph: one accent-colored 9px stroke, round caps and joins, no fills except small dots. Each project owns one hue with a light-mode and a dark-mode value.",
-    coverNote: "Slate field with a 40px drafting grid and a dashed safe area. Text block on the left, the chip at 300px on the right with a dimension line. The path line and the rule under the text take the project accent.",
+    rationale: "A schematic drawing of the plumbing: each extension is a part on a blueprint, drawn in outline and labelled in its own color. The container is a chamfered chip, the glyph is a single 9px round-capped stroke, and the stroke color is the project's accent, which then follows that project through its docs section, cover and badges. The site is a cool slate with one blue primary, set in Schibsted Grotesk, Inter and JetBrains Mono. It is the calmest of the three, the easiest to tell projects apart in, and in round 2 the one whose glyphs sit closest to the provider marks.",
+    iconRule: "Container: 128 box, 17px chamfered corners, slate chip with a 6px accent outline. Glyph: one accent-colored 9px stroke, round caps and joins, no fills except dots and one small block. Accents moved toward the provider where it has a hue of its own (coral for inco, indigo for orvix, blue for vultr, warm grey for opencode); monochrome providers keep a system hue.",
+    coverNote: "Plain slate field, two chips at 216px with a 136px gap, centered. No grid, no text. The left chip carries the project accent; the right chip is neutral.", pairNote: "Paired form: both outlines share one chip, project accent throughout, stroke kept near 8px after scaling. Dense marks (the knot, the llama) start to fill in.",
     type: ["Bring your own model to Copilot Chat", "Schibsted Grotesk 800 / 700", "Inter 400 to 600", "JetBrains Mono 400 / 500"]
   },
   C: {
     tag: "one-bit pixels on a 16 grid",
     rationale: "Userland taken literally: icons the way a toolkit shipped them before there were brand teams. Every mark is a one-bit drawing on a 16 by 16 grid, black on cream inside a one-cell frame with stepped corners, so the 16px favicon, the 32px sidebar glyph and the 128px Marketplace icon are the same pixels scaled by whole numbers. The site is cream and black with square corners, hard borders and a phosphor green primary, set in Geist Mono headings over Geist body text. It is the most opinionated direction and the one least likely to be mistaken for anything else.",
-    iconRule: "Container: 16 by 16 cells in a 128 box (8px cells). One-cell black frame with stepped corners, cream face, glyph inside the central 12 by 12 cells. Two colors only, no anti-aliasing at multiples of 16.",
-    coverNote: "Cream field inside a 16px frame, a black title strip with the org name and the unofficial notice, the icon at 320px (a whole multiple of 16), project name in capitals, and a checker dither band along the bottom edge.",
+    iconRule: "Container: 16 by 16 cells in a 128 box (8px cells). One-cell black frame with stepped corners, cream face, glyph free to use all of the central 12 by 12 cells. Two colors only, no anti-aliasing at multiples of 16. No provider colors.",
+    coverNote: "Plain cream field, two framed icons at 208px (13 screen pixels per cell) with a 136px gap, centered. No strip, no dither, no text.", pairNote: "Paired form: two 12 by 12 glyphs do not fit a 16 grid, so the paired icon drops to 4px cells (a 32 grid). It is pixel-exact at 32, 64 and 128px but no longer at 16px.",
     type: ["Bring your own model to Copilot Chat", "Geist Mono 700", "Geist 400 to 600", "Geist Mono 400 / 500"]
   }
 };
@@ -601,9 +648,9 @@ function section(dir) {
   const d = D[dir], c = COPY[dir];
   const fh = ff(dir, "heading"), fb = ff(dir, "body"), fm = ff(dir, "mono");
   let icons = "";
-  for (const p of PROJECTS) {
-    const hint = (dir === "B" && HINT_B[p]) || HINT[p];
-    icons += `<div class="ic"><div class="nm">${p}</div><div class="ds">${hint}</div><div class="tiles">
+  for (const p of [...PROJECTS, "copilot"]) {
+    const hint = HINT[p];
+    icons += `<div class="ic"><div class="nm">${p === "copilot" ? "copilot-side glyph" : p}</div><div class="ds">${hint}</div><div class="tiles">
       <div class="tile" style="background:${d.light.background}">${icon(dir, p, 128, "big")}${icon(dir, p, 24)}</div>
       <div class="tile" style="background:${d.dark.background}">${icon(dir, p, 128, "big")}${icon(dir, p, 24)}</div></div></div>`;
   }
@@ -622,14 +669,17 @@ function section(dir) {
     </div>
     <h3><b>Org mark and wordmark</b></h3>
     <div class="marks">${marks}</div>
-    <h3><b>Project icons</b> · 128px and 24px, light and dark tile</h3>
+    <h3><b>Project icons</b> · round 2, 128px and 24px, light and dark tile</h3>
     <div class="icons">${icons}</div>
     <p class="note">${c.iconRule}</p>
     <h3><b>Docs page mock</b> · light and dark</h3>
     <div class="two">${mock(dir, "light")}${mock(dir, "dark")}</div>
-    <h3><b>Cover sketch</b> · 1280 × 720</h3>
-    ${cover(dir)}
+    <h3><b>Covers</b> · 1280 × 720, two marks and nothing else</h3>
+    <div class="covers">${cover(dir, "codex-bridge", "copilot")}${cover(dir, "ollama-cloud", "copilot")}${cover(dir, "vultr", "copilot")}${cover(dir, "codex-bridge", "org")}</div>
     <p class="note">${c.coverNote}</p>
+    <h3><b>Marketplace icon</b> · single glyph or both marks in one square, 128px</h3>
+    <div class="two">${pairs(dir, "light")}${pairs(dir, "dark")}</div>
+    <p class="note">${c.pairNote}</p>
   </section>`;
 }
 
