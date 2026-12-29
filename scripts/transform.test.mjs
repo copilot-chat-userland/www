@@ -147,3 +147,7 @@ test("replaceSectionSteps drops the heading when only steps were there, and igno
   assert.equal(replaceSectionSteps("## Quick start\n\n1. One.\n2. Two.\n\n## Next\ny", "Quick start", { marker: "@@m@@", heading: "Notes" }), "@@m@@\n\n## Next\ny");
   assert.equal(replaceSectionSteps("## Other\n\ntext", "Quick start", { marker: "@@m@@", heading: "Notes" }), "## Other\n\ntext");
 });
+
+test("frontmatter quotes keys that are not plain words and keeps numbers bare", () => {
+  assert.equal(frontmatter({ "og:image": "/og/a.png", "og:image:width": 1200 }), '---\n"og:image": "/og/a.png"\n"og:image:width": 1200\n---\n');
+});

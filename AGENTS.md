@@ -11,6 +11,7 @@
 - `sources.json`: the repositories, files, and ref that become pages.
 - `scripts/sync.mjs`: fetches the source files and writes `pages/<project>/*.mdx` and `docs.json`. Both are generated and ignored by git.
 - `scripts/transform.mjs`, `scripts/transform.test.mjs`: pure Markdown-to-MDX rules and their tests.
+- `scripts/og.mjs`: the Open Graph image template and its Chrome renderer. `sync.mjs --og` renders one image per page into `public/og/<project>/` (ignored by git); `public/og/index.png` is committed and redrawn with `npm run og`.
 - `docs.template.json`: site name, theme, navbar, footer, and the first dropdown entry. `sync.mjs` appends one dropdown entry per project.
 - `pages/index.mdx`: the landing page, the only page authored here.
 - `vite.config.ts`, `wrangler.jsonc`: Holocron and Cloudflare Workers configuration.
@@ -27,7 +28,7 @@
 ## Working agreements
 
 - Do not write provider or kit documentation here. Change it in the source repository; this site syncs it.
-- Do not commit `docs.json` or anything under `pages/<project>/`.
+- Do not commit `docs.json`, anything under `pages/<project>/`, or anything under `public/og/<project>/`.
 - Keep `scripts/transform.mjs` free of I/O and cover rule changes in `scripts/transform.test.mjs`.
 - `@cloudflare/vite-plugin` must stay on the major version `@holocron.so/vite` depends on. Version 2 builds, but every HTML page then returns 500.
 - Never commit Cloudflare credentials. Deploys use repository secrets.

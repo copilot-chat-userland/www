@@ -183,14 +183,15 @@ export function firstParagraph(markdown, limit = 200) {
 }
 
 /**
- * Serialize a flat frontmatter record as YAML.
- * @param {Record<string, string | undefined>} fields
+ * Serialize a flat frontmatter record as YAML. Keys that are not plain words,
+ * such as `og:image`, are quoted.
+ * @param {Record<string, string | number | undefined>} fields
  * @returns {string}
  */
 export function frontmatter(fields) {
   const lines = Object.entries(fields)
     .filter(([, value]) => value !== undefined && value !== "")
-    .map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+    .map(([key, value]) => `${/^[A-Za-z_][\w-]*$/.test(key) ? key : JSON.stringify(key)}: ${JSON.stringify(value)}`);
   return `---\n${lines.join("\n")}\n---\n`;
 }
 

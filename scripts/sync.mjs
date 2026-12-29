@@ -8,6 +8,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { OG_HEIGHT, OG_WIDTH, findChrome, renderOgImages } from "./og.mjs";
 import { dropSections, firstParagraph, frontmatter, replaceSectionSteps, splitFooter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,6 +23,13 @@ const sources = await readJson("sources.json");
 const localIndex = process.argv.indexOf("--local");
 const localRoot = localIndex === -1 ? undefined : path.resolve(process.argv[localIndex + 1] ?? "..");
 const token = process.env.GITHUB_TOKEN;
+
+// --og renders an Open Graph image per page. It needs a local Chrome; without
+// one the pages keep Holocron's generated images.
+const chrome = process.argv.includes("--og") ? findChrome() : undefined;
+if (process.argv.includes("--og") && !chrome) console.warn("--og: no Chrome or Chromium found, keeping the default Open Graph images");
+/** @type {import("./og.mjs").OgEntry[]} */
+const ogEntries = [];
 
 /**
  * Read one file from a source repository.
@@ -128,12 +136,27 @@ async function syncProject(project) {
         );
       }
 
+      const ogFile = `${project.slug}/${page.slug}.png`;
+      if (chrome) {
+        ogEntries.push({
+          file: ogFile,
+          title: isReadme ? title : (heading ?? page.sidebarTitle),
+          label: isReadme ? undefined : project.name,
+          description: manifest.description,
+          icon: project.icon,
+          url: `${sources.site}${siteUrl(project.slug, page)}`,
+        });
+      }
+
       const output = [
         frontmatter({
           title,
           sidebarTitle: page.sidebarTitle,
           description,
           icon: isReadme ? project.icon : undefined,
+          "og:image": chrome ? `/og/${ogFile}` : undefined,
+          "og:image:width": chrome ? OG_WIDTH : undefined,
+          "og:image:height": chrome ? OG_HEIGHT : undefined,
         }),
         intro.join("\n\n"),
         toMdx(body, context).trim().replace(STEPS_MARKER, nextSteps(project)),
@@ -151,6 +174,10 @@ async function syncProject(project) {
 // Remove earlier output so pages dropped from sources.json do not linger.
 await Promise.all(projects.map((project) => rm(path.join(pagesDir, project.slug), { recursive: true, force: true })));
 const synced = await Promise.all(projects.map(syncProject));
+
+const ogDir = path.join(root, "public/og");
+await Promise.all(projects.map((project) => rm(path.join(ogDir, project.slug), { recursive: true, force: true })));
+if (chrome) await renderOgImages(ogEntries, { chrome, outDir: ogDir });
 const bySlug = new Map(synced.map((entry) => [entry.slug, entry.pages]));
 
 const template = await readJson("docs.template.json");
@@ -170,4 +197,5 @@ template.redirects = [
 await writeFile(path.join(root, "docs.json"), `${JSON.stringify(template, null, 2)}\n`);
 
 const count = synced.reduce((total, entry) => total + entry.pages.length, 0);
+if (chrome) console.log(`rendered ${ogEntries.length} Open Graph images`);
 console.log(`synced ${count} pages from ${projects.length} repositories (${localRoot ? `local: ${localRoot}` : `${sources.org}@${sources.ref}`})`);
