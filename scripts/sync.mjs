@@ -40,7 +40,13 @@ const ogEntries = [];
 async function readSource(source, file) {
   if (localRoot) return readFile(path.join(localRoot, source.localDir ?? source.repo, file), "utf8");
   const url = `https://raw.githubusercontent.com/${sources.org}/${source.repo}/${sources.ref}/${file}`;
-  const response = await fetch(url, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  // GitHub's raw host returns the odd 5xx or 429; a couple of retries keeps a
+  // deploy from failing on one of some fifty requests.
+  let response = await fetch(url, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  for (let attempt = 1; attempt <= 3 && (response.status >= 500 || response.status === 429); attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+    response = await fetch(url, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  }
   if (!response.ok) throw new Error(`${source.repo}/${file}: HTTP ${response.status}`);
   return response.text();
 }
