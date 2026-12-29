@@ -244,3 +244,65 @@ export function splitFooter(markdown) {
   if (/^(#|[-*+] |\d+\. |\||```|~~~|<|>)/.test(last) || last.includes("\n\n")) return { body: markdown, footer: "" };
   return { body: trimmed.slice(0, index), footer: last };
 }
+
+/**
+ * Replace the numbered steps that open a section with a marker line, and
+ * rename what is left of the section. The marker is swapped for site-only
+ * markup after the Markdown has been converted. A section with nothing left
+ * after its steps loses its heading.
+ * @param {string} markdown
+ * @param {string} title Heading text of the section to rewrite.
+ * @param {{ marker: string, heading: string }} options
+ * @returns {string}
+ */
+export function replaceSectionSteps(markdown, title, { marker, heading }) {
+  const lines = markdown.split("\n");
+  /** @type {string | undefined} */
+  let fence;
+  let start = -1;
+  let end = lines.length;
+  let level = 0;
+  for (let index = 0; index < lines.length; index += 1) {
+    const fenceMatch = FENCE.exec(lines[index]);
+    if (fence) {
+      if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length) fence = undefined;
+      continue;
+    }
+    if (fenceMatch) {
+      fence = fenceMatch[1];
+      continue;
+    }
+    const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(lines[index]);
+    if (!match) continue;
+    if (start === -1) {
+      if (match[2].toLowerCase() === title.toLowerCase()) {
+        start = index;
+        level = match[1].length;
+      }
+    } else if (match[1].length <= level) {
+      end = index;
+      break;
+    }
+  }
+  if (start === -1) return markdown;
+
+  const body = lines.slice(start + 1, end);
+  /** @type {string[]} */
+  const rest = [];
+  let inList = false;
+  let pastSteps = false;
+  for (const line of body) {
+    if (!pastSteps) {
+      if (/^\d+\.\s/.test(line)) {
+        inList = true;
+        continue;
+      }
+      if (inList && (line.trim() === "" || /^\s+\S/.test(line))) continue;
+      if (inList) pastSteps = true;
+    }
+    rest.push(line);
+  }
+  const remaining = rest.join("\n").trim();
+  const section = remaining ? [marker, "", `${"#".repeat(level)} ${heading}`, "", remaining, ""] : [marker, ""];
+  return [...lines.slice(0, start), ...section, ...lines.slice(end)].join("\n");
+}

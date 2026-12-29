@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dropSections, firstParagraph, frontmatter, mapProse, resolveTarget, splitFooter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
+import { dropSections, firstParagraph, frontmatter, mapProse, replaceSectionSteps, resolveTarget, splitFooter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
 
 const published = new Map([
   ["README.md", "/grok/overview"],
@@ -133,4 +133,17 @@ test("dropSections ignores headings inside code fences", () => {
 test("splitFooter separates a closing paragraph but not a closing list", () => {
   assert.deepEqual(splitFooter("## A\n\n- x\n\nUnofficial project. [MIT](LICENSE).\n"), { body: "## A\n\n- x", footer: "Unofficial project. [MIT](LICENSE)." });
   assert.deepEqual(splitFooter("## A\n\n- x\n- y\n"), { body: "## A\n\n- x\n- y\n", footer: "" });
+});
+
+test("replaceSectionSteps swaps the opening steps for a marker and renames the rest", () => {
+  const input = ["## Highlights", "- a", "", "## Quick start", "", "1. Install it.", "2. Add a key,", "   then name it.", "", "Extra note.", "", "### Moving", "", "1. Kept step.", "", "## Later", "x"].join("\n");
+  assert.equal(
+    replaceSectionSteps(input, "Quick start", { marker: "@@m@@", heading: "Good to know" }),
+    ["## Highlights", "- a", "", "@@m@@", "", "## Good to know", "", "Extra note.", "", "### Moving", "", "1. Kept step.", "", "## Later", "x"].join("\n"),
+  );
+});
+
+test("replaceSectionSteps drops the heading when only steps were there, and ignores a missing section", () => {
+  assert.equal(replaceSectionSteps("## Quick start\n\n1. One.\n2. Two.\n\n## Next\ny", "Quick start", { marker: "@@m@@", heading: "Notes" }), "@@m@@\n\n## Next\ny");
+  assert.equal(replaceSectionSteps("## Other\n\ntext", "Quick start", { marker: "@@m@@", heading: "Notes" }), "## Other\n\ntext");
 });

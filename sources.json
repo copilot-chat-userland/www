@@ -3,7 +3,7 @@
   "ref": "main",
   "publisher": "grikomsn",
   "pages": [
-    { "path": "README.md", "slug": "overview", "sidebarTitle": "Overview", "dropSections": [ "Documentation", "Related projects" ] },
+    { "path": "README.md", "slug": "overview", "sidebarTitle": "Overview", "dropSections": ["Documentation", "Related projects"], "replaceSteps": { "section": "Quick start", "heading": "Good to know" } },
     { "path": "docs/setup.md", "slug": "setup", "sidebarTitle": "Setup" },
     { "path": "docs/models.md", "slug": "models", "sidebarTitle": "Models" },
     { "path": "docs/security.md", "slug": "security", "sidebarTitle": "Security" },

@@ -9,13 +9,12 @@
     "links": [{ "type": "github", "href": "https://github.com/copilot-chat-userland" }]
   },
   "navigation": {
-    "tabs": [
+    "dropdowns": [
       {
-        "tab": "Overview",
+        "dropdown": "All projects",
+        "icon": "/icons/userland.svg",
         "groups": [{ "group": "Start here", "pages": ["index"] }]
-      },
-      { "tab": "Providers", "groups": [] },
-      { "tab": "Kit", "groups": [] }
+      }
     ]
   },
   "footer": {

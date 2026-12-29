@@ -11,7 +11,7 @@
 - `sources.json`: the repositories, files, and ref that become pages.
 - `scripts/sync.mjs`: fetches the source files and writes `pages/<project>/*.mdx` and `docs.json`. Both are generated and ignored by git.
 - `scripts/transform.mjs`, `scripts/transform.test.mjs`: pure Markdown-to-MDX rules and their tests.
-- `docs.template.json`: site name, theme, navbar, footer, and the tab skeleton `sync.mjs` fills in.
+- `docs.template.json`: site name, theme, navbar, footer, and the first dropdown entry. `sync.mjs` appends one dropdown entry per project.
 - `pages/index.mdx`: the landing page, the only page authored here.
 - `vite.config.ts`, `wrangler.jsonc`: Holocron and Cloudflare Workers configuration.
 - `public/icons/`: one `currentColor` SVG per project. Holocron inlines only the SVG's children, so stroke and fill attributes must sit on an inner `<g>`, not on the root `<svg>`.

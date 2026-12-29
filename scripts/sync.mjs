@@ -8,7 +8,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { dropSections, firstParagraph, frontmatter, splitFooter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
+import { dropSections, firstParagraph, frontmatter, replaceSectionSteps, splitFooter, stripHtmlBanner, takeTitle, toMdx } from "./transform.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pagesDir = path.join(root, "pages");
@@ -53,6 +53,28 @@ const publishedByRepo = new Map(
   ]),
 );
 
+const STEPS_MARKER = "@@site-next-steps@@";
+const NEXT_STEPS = {
+  setup: { title: "Set up", icon: "lucide:plug", text: "Requirements, connecting an account or key, commands, settings, and troubleshooting." },
+  models: { title: "Models", icon: "lucide:boxes", text: "Discovery, reasoning controls, context limits, and pricing." },
+};
+
+/**
+ * Cards that stand in for a README's quick-start steps, which the setup page
+ * already covers.
+ * @param {any} project
+ * @returns {string}
+ */
+function nextSteps(project) {
+  const cards = project.pages
+    .filter((/** @type {any} */ page) => page.slug in NEXT_STEPS)
+    .map((/** @type {any} */ page) => {
+      const card = NEXT_STEPS[/** @type {keyof typeof NEXT_STEPS} */ (page.slug)];
+      return [`  <Card title="${card.title}" icon="${card.icon}" href="${siteUrl(project.slug, page)}">`, `    ${card.text}`, `  </Card>`].join("\n");
+    });
+  return ["## Get started", "", `<Columns cols={${Math.min(cards.length, 2)}}>`, cards.join("\n\n"), "</Columns>"].join("\n");
+}
+
 /**
  * @param {any} project
  * @returns {Promise<{ slug: string, pages: string[] }>}
@@ -69,7 +91,9 @@ async function syncProject(project) {
       const isReadme = page.path === "README.md";
       const drop = page.dropSections ?? [];
       const { body: main, footer } = drop.length > 0 ? splitFooter(raw) : { body: raw, footer: "" };
-      const kept = [dropSections(main, drop).replace(/\s+$/, ""), footer].filter(Boolean).join("\n\n");
+      const steps = page.replaceSteps;
+      const withoutSteps = steps ? replaceSectionSteps(dropSections(main, drop), steps.section, { marker: STEPS_MARKER, heading: steps.heading }) : dropSections(main, drop);
+      const kept = [withoutSteps.replace(/\s+$/, ""), footer].filter(Boolean).join("\n\n");
       const { title: heading, body } = takeTitle(isReadme ? stripHtmlBanner(kept) : kept);
       const title = isReadme
         ? project.kind === "kit"
@@ -112,7 +136,7 @@ async function syncProject(project) {
           icon: isReadme ? project.icon : undefined,
         }),
         intro.join("\n\n"),
-        toMdx(body, context).trim(),
+        toMdx(body, context).trim().replace(STEPS_MARKER, nextSteps(project)),
         "---",
         `<small>Synced from [\`${sources.org}/${project.repo}/${page.path}\`](${repoUrl}/blob/${sources.ref}/${page.path}). Edit it there.</small>`,
         "",
@@ -130,19 +154,15 @@ const synced = await Promise.all(projects.map(syncProject));
 const bySlug = new Map(synced.map((entry) => [entry.slug, entry.pages]));
 
 const template = await readJson("docs.template.json");
-const tabs = template.navigation.tabs;
-for (const tab of tabs) {
-  if (tab.tab === "Providers") {
-    tab.groups = sources.providers.map((/** @type {any} */ provider) => ({
-      group: provider.name,
-      icon: provider.icon,
-      pages: bySlug.get(provider.slug),
-    }));
-  }
-  if (tab.tab === "Kit") {
-    tab.groups = [{ group: "Kit", icon: sources.kit.icon, pages: bySlug.get(sources.kit.slug) }];
-  }
-}
+// One dropdown entry per project, so the sidebar only lists the pages of the
+// project being read.
+template.navigation.dropdowns.push(
+  ...projects.map((project) => ({
+    dropdown: project.name,
+    icon: project.icon,
+    groups: [{ group: project.name, pages: bySlug.get(project.slug) }],
+  })),
+);
 template.redirects = [
   ...(template.redirects ?? []),
   ...projects.map((project) => ({ source: `/${project.slug}`, destination: siteUrl(project.slug, project.pages[0]) })),
