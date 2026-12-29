@@ -4,6 +4,7 @@
   "main": "spiceflow/cloudflare-entrypoint",
   "compatibility_date": "2026-04-13",
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [{ "pattern": "copilot-chat-userland.nibras.co", "custom_domain": true }],
   "assets": { "binding": "ASSETS" },
   "observability": { "enabled": true }
 }
