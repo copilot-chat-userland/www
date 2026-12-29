@@ -2,6 +2,8 @@
 
 Documentation site for the [copilot-chat-userland](https://github.com/copilot-chat-userland) extensions and the kit they share. Built with [Holocron](https://holocron.so) and deployed to Cloudflare Workers.
 
+Live at <https://copilot-chat-userland.nibras.co>.
+
 ## How content gets here
 
 The docs are not written in this repository. Each project keeps its own `README.md` and `docs/*.md`, so they stay correct on GitHub and next to the code they describe. This site pulls them in at build time.
@@ -36,7 +38,7 @@ npm run deploy       # build and deploy with wrangler
 
 ## Deployment
 
-[`deploy.yml`](.github/workflows/deploy.yml) builds on every push and pull request, and deploys from `main`. It also runs daily and on a `docs-changed` repository dispatch, so the site picks up changes made in the source repositories. The deploy step is skipped until the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets exist.
+[`deploy.yml`](.github/workflows/deploy.yml) builds on every push and pull request, and deploys from `main`. It also runs daily and on a `docs-changed` repository dispatch, so the site picks up changes made in the source repositories. The deploy step is skipped until the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets exist. The domain is a Worker custom domain set in [`wrangler.jsonc`](wrangler.jsonc); the `workers.dev` URL is off.
 
 The site also serves `/llms.txt`, `/llms-full.txt`, `/docs.zip`, and a `.md` route for every page.
 
